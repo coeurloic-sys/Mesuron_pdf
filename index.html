@@ -100,8 +100,9 @@
     }
 
     .btn-sm {
-      padding: 6px 9px;
-      font-size: 0.8rem;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      line-height: 1.1;
     }
 
     .btn-primary {
@@ -251,6 +252,27 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    .zoom-btn {
+      min-width: 30px;
+      height: 30px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:active {
+      background: var(--accent);
+      border-color: var(--accent);
     }
 
     .zoom-select {
@@ -511,12 +533,12 @@
       <button class="btn btn-sm btn-ok" id="btnSavePdf">Enregistrer PDF</button>
     </header>
 
-    <!-- Barre 1 : Navigation, Zoom & Activation Mesure -->
+    <!-- Barre 1 : Navigation, Zoom (- / +) & Activation Mesure -->
     <div class="toolbar">
       <button class="measure-toggle" id="btnToggleMeasure">Mesurer : OFF</button>
 
       <div class="zoom-group">
-        <button class="btn btn-sm" id="btnZoomOut" title="Zoom arrière">−</button>
+        <button type="button" class="zoom-btn" id="btnZoomOut" title="Zoom arrière">−</button>
         <select id="zoomSelect" class="zoom-select" title="Niveau de zoom">
           <option value="0.5">50%</option>
           <option value="0.75">75%</option>
@@ -526,26 +548,26 @@
           <option value="3">300%</option>
           <option value="4">400%</option>
         </select>
-        <button class="btn btn-sm" id="btnZoomIn" title="Zoom avant">+</button>
+        <button type="button" class="zoom-btn" id="btnZoomIn" title="Zoom avant">+</button>
       </div>
 
-      <button class="btn btn-sm" id="btnZoomFit">Ajuster</button>
+      <button type="button" class="btn btn-sm" id="btnZoomFit">Ajuster</button>
 
       <div class="zoom-group" id="pageControls" style="display:none;">
-        <button class="btn btn-sm" id="btnPrevPage">◀</button>
+        <button type="button" class="zoom-btn" id="btnPrevPage">◀</button>
         <span id="pageIndicator" style="font-size:0.78rem; padding:0 4px;">1/1</span>
-        <button class="btn btn-sm" id="btnNextPage">▶</button>
+        <button type="button" class="zoom-btn" id="btnNextPage">▶</button>
       </div>
     </div>
 
     <!-- Barre 2 : Outils de mesure -->
     <div class="toolbar">
-      <button class="tool-btn active" data-mode="calibrate">1. Échelle</button>
-      <button class="tool-btn" data-mode="distance">2. Distance</button>
-      <button class="tool-btn" data-mode="area">3. Surface / Volume</button>
-      <button class="tool-btn" id="btnClosePoly">Fermer zone</button>
-      <button class="tool-btn" id="btnUndo">Annuler point</button>
-      <button class="tool-btn btn-danger" id="btnClearAll">Effacer</button>
+      <button type="button" class="tool-btn active" data-mode="calibrate">1. Échelle</button>
+      <button type="button" class="tool-btn" data-mode="distance">2. Distance</button>
+      <button type="button" class="tool-btn" data-mode="area">3. Surface / Volume</button>
+      <button type="button" class="tool-btn" id="btnClosePoly">Fermer zone</button>
+      <button type="button" class="tool-btn" id="btnUndo">Annuler point</button>
+      <button type="button" class="tool-btn btn-danger" id="btnClearAll">Effacer</button>
       <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:4px; margin-left:4px;">
         H (m):
         <input type="number" id="heightInput" class="input-inline" value="2.50" step="0.1" min="0.01" />
@@ -592,7 +614,6 @@
     }
 
     const CROSSHAIR_OFFSET_Y = 95;
-    // Plafond mémoire mobile pour éviter les canvas blancs sur grands plans
     const MAX_CANVAS_SIDE = 3200;
     const MAX_CANVAS_AREA = 6500000;
 
@@ -606,10 +627,10 @@
       basePageWidth: 595,
       basePageHeight: 842,
       renderScaleUsed: 1.0,
-      measureActive: false, // OFF par défaut => déplacement prioritaire
-      mode: "calibrate", // calibrate | distance | area
-      metersPerPdfPt: null, // Échelle stockée en mètres / point PDF (indépendant du zoom)
-      pendingPoints: [], // Coordonnées normalisées en points PDF
+      measureActive: false,
+      mode: "calibrate",
+      metersPerPdfPt: null,
+      pendingPoints: [],
       measures: [],
       pointerActive: false,
       aimCanvasX: 0,
@@ -848,7 +869,7 @@ startxref
       });
     };
 
-    // --- Éditeur PDF, Zoom & Rendu sécurisé ---
+    // --- Éditeur PDF, Zoom (- / +) & Rendu sécurisé ---
     const homeScreen = document.getElementById("homeScreen");
     const editorScreen = document.getElementById("editorScreen");
     const workspace = document.getElementById("workspace");
@@ -951,8 +972,8 @@ startxref
       workspace.scrollTop = 0;
     }
 
-    document.getElementById("btnZoomIn").onclick = () => setZoom(state.zoom * 1.25);
-    document.getElementById("btnZoomOut").onclick = () => setZoom(state.zoom / 1.25);
+    document.getElementById("btnZoomIn").onclick = () => setZoom(state.zoom + 0.25);
+    document.getElementById("btnZoomOut").onclick = () => setZoom(state.zoom - 0.25);
     document.getElementById("btnZoomFit").onclick = () => fitToScreen();
     document.getElementById("zoomSelect").onchange = (e) => setZoom(parseFloat(e.target.value));
 
@@ -1049,7 +1070,6 @@ startxref
         btn.classList.add("active");
         state.mode = btn.dataset.mode;
         state.pendingPoints = [];
-        // Activer automatiquement le mode mesure lorsqu'on choisit un outil de mesure
         setMeasureActive(true);
       };
     });
@@ -1057,7 +1077,7 @@ startxref
     function updateHint() {
       const hint = document.getElementById("hintText");
       if (!state.measureActive) {
-        hint.textContent = "Déplacement libre : glissez et zoomez. Activez 'Mesurer' pour pointer.";
+        hint.textContent = "Déplacement libre : glissez et zoomez (- / +). Activez 'Mesurer' pour pointer.";
         return;
       }
       if (state.mode === "calibrate") {
