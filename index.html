@@ -55,7 +55,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
+      padding: 8px 12px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
       z-index: 20;
@@ -84,9 +84,9 @@
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -100,9 +100,8 @@
     }
 
     .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.85rem;
-      line-height: 1.1;
+      padding: 6px 9px;
+      font-size: 0.8rem;
     }
 
     .btn-primary {
@@ -201,18 +200,65 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 10px;
+      padding: 6px 10px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
       flex-shrink: 0;
     }
 
+    .zoom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #162032;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .zoom-btn {
+      width: 34px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: var(--panel-2);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .zoom-pct {
+      min-width: 52px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
     .tool-btn {
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      padding: 7px 10px;
+      padding: 6px 10px;
       border-radius: 8px;
       font-size: 0.8rem;
       font-weight: 600;
@@ -226,78 +272,14 @@
       color: #fff;
     }
 
-    .measure-toggle {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .measure-toggle.on {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .zoom-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px 4px;
-      flex-shrink: 0;
-    }
-
-    .zoom-btn {
-      min-width: 30px;
-      height: 30px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 6px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .zoom-btn:active {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .zoom-select {
-      background: transparent;
-      color: var(--text);
-      border: none;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 4px 2px;
-      outline: none;
-    }
-
-    .zoom-select option {
-      background: var(--panel);
-      color: var(--text);
-    }
-
     .input-inline {
-      width: 68px;
-      padding: 6px 8px;
+      width: 66px;
+      padding: 5px 7px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     /* Zone d'affichage & déplacement */
@@ -310,7 +292,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: flex-start;
-      padding: 16px;
+      padding: 14px;
       touch-action: pan-x pan-y pinch-zoom;
     }
 
@@ -384,7 +366,7 @@
 
     #loupeBox {
       position: fixed;
-      top: 132px;
+      top: 146px;
       right: 12px;
       width: 116px;
       height: 116px;
@@ -409,7 +391,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 7px 12px;
+      padding: 6px 12px;
       background: var(--panel);
       border-top: 1px solid var(--border);
       font-size: 0.78rem;
@@ -420,7 +402,7 @@
     .results-panel {
       background: var(--panel);
       border-top: 1px solid var(--border);
-      max-height: 120px;
+      max-height: 110px;
       overflow-y: auto;
       padding: 6px 12px;
       font-size: 0.8rem;
@@ -501,7 +483,7 @@
         <span>mesuron_pdf</span>
         <span class="badge">Hors ligne</span>
       </div>
-      <button class="btn" id="btnHelpApk">APK / Installer</button>
+      <button type="button" class="btn" id="btnHelpApk">APK / Installer</button>
     </header>
 
     <div class="home-content">
@@ -509,9 +491,9 @@
         <strong>Répertoire de plans PDF</strong>
         <div class="dir-info" id="dirStatus">Stockage interne hors ligne prêt. Sélectionnez un dossier ou importez des PDF.</div>
         <div class="actions-row">
-          <button class="btn btn-primary" id="btnPickFolder">Choisir un dossier</button>
-          <button class="btn" id="btnImportFiles">Importer des PDF</button>
-          <button class="btn btn-ok" id="btnSamplePdf">+ Plan de test</button>
+          <button type="button" class="btn btn-primary" id="btnPickFolder">Choisir un dossier</button>
+          <button type="button" class="btn" id="btnImportFiles">Importer des PDF</button>
+          <button type="button" class="btn btn-ok" id="btnSamplePdf">+ Plan de test</button>
         </div>
         <input type="file" id="hiddenFileInput" accept="application/pdf,.pdf" multiple style="display:none" />
       </div>
@@ -525,44 +507,36 @@
     </div>
   </section>
 
-  <!-- ÉCRAN 2 : ÉDITEUR (DÉPLACEMENT PAR DÉFAUT + MESURES EN OPTION) -->
+  <!-- ÉCRAN 2 : ÉDITEUR -->
   <section id="editorScreen" class="screen">
     <header>
-      <button class="btn btn-sm" id="btnBackHome">← Dossier</button>
+      <button type="button" class="btn btn-sm" id="btnBackHome">← Dossier</button>
       <strong id="currentPdfName" style="font-size:0.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:42vw;">Plan.pdf</strong>
-      <button class="btn btn-sm btn-ok" id="btnSavePdf">Enregistrer PDF</button>
+      <button type="button" class="btn btn-sm btn-ok" id="btnSavePdf">Enregistrer PDF</button>
     </header>
 
-    <!-- Barre 1 : Navigation, Zoom (- / +) & Activation Mesure -->
-    <div class="toolbar">
-      <button class="measure-toggle" id="btnToggleMeasure">Mesurer : OFF</button>
-
-      <div class="zoom-group">
-        <button type="button" class="zoom-btn" id="btnZoomOut" title="Zoom arrière">−</button>
-        <select id="zoomSelect" class="zoom-select" title="Niveau de zoom">
-          <option value="0.5">50%</option>
-          <option value="0.75">75%</option>
-          <option value="1" selected>100%</option>
-          <option value="1.5">150%</option>
-          <option value="2">200%</option>
-          <option value="3">300%</option>
-          <option value="4">400%</option>
-        </select>
-        <button type="button" class="zoom-btn" id="btnZoomIn" title="Zoom avant">+</button>
+    <!-- Barre dédiée au zoom (- / +) -->
+    <div class="zoom-bar">
+      <div class="zoom-controls">
+        <span style="font-size:0.78rem; color:var(--muted); font-weight:600;">Zoom :</span>
+        <button type="button" class="zoom-btn" id="btnZoomOut" aria-label="Zoom arrière">−</button>
+        <span class="zoom-pct" id="zoomPctLabel">100%</span>
+        <button type="button" class="zoom-btn" id="btnZoomIn" aria-label="Zoom avant">+</button>
+        <button type="button" class="btn btn-sm" id="btnZoom100">100%</button>
+        <button type="button" class="btn btn-sm" id="btnZoomFit">Ajuster</button>
       </div>
 
-      <button type="button" class="btn btn-sm" id="btnZoomFit">Ajuster</button>
-
-      <div class="zoom-group" id="pageControls" style="display:none;">
+      <div class="zoom-controls" id="pageControls" style="display:none;">
         <button type="button" class="zoom-btn" id="btnPrevPage">◀</button>
         <span id="pageIndicator" style="font-size:0.78rem; padding:0 4px;">1/1</span>
         <button type="button" class="zoom-btn" id="btnNextPage">▶</button>
       </div>
     </div>
 
-    <!-- Barre 2 : Outils de mesure -->
+    <!-- Barre des modes : Déplacement par défaut + Mesures en option -->
     <div class="toolbar">
-      <button type="button" class="tool-btn active" data-mode="calibrate">1. Échelle</button>
+      <button type="button" class="tool-btn active" data-mode="pan">Déplacer</button>
+      <button type="button" class="tool-btn" data-mode="calibrate">1. Échelle</button>
       <button type="button" class="tool-btn" data-mode="distance">2. Distance</button>
       <button type="button" class="tool-btn" data-mode="area">3. Surface / Volume</button>
       <button type="button" class="tool-btn" id="btnClosePoly">Fermer zone</button>
@@ -583,7 +557,7 @@
 
     <div class="status-bar">
       <span id="scaleBadge">Échelle : non calibrée</span>
-      <span id="hintText" style="color:var(--muted);">Mode déplacement actif : glissez et zoomez librement.</span>
+      <span id="hintText" style="color:var(--muted);">Déplacer actif : glissez le plan ou utilisez - / +.</span>
     </div>
 
     <div class="results-panel" id="resultsPanel">
@@ -627,8 +601,7 @@
       basePageWidth: 595,
       basePageHeight: 842,
       renderScaleUsed: 1.0,
-      measureActive: false,
-      mode: "calibrate",
+      mode: "pan", // pan | calibrate | distance | area
       metersPerPdfPt: null,
       pendingPoints: [],
       measures: [],
@@ -707,6 +680,7 @@
         modalActions.innerHTML = "";
         buttons.forEach(btn => {
           const b = document.createElement("button");
+          b.type = "button";
           b.className = "btn " + (btn.className || "");
           b.textContent = btn.label;
           b.onclick = () => {
@@ -869,7 +843,7 @@ startxref
       });
     };
 
-    // --- Éditeur PDF, Zoom (- / +) & Rendu sécurisé ---
+    // --- Éditeur PDF, Zoom (- / +) & Pincement ---
     const homeScreen = document.getElementById("homeScreen");
     const editorScreen = document.getElementById("editorScreen");
     const workspace = document.getElementById("workspace");
@@ -878,6 +852,7 @@ startxref
     const overlayCanvas = document.getElementById("overlayCanvas");
     const pdfCtx = pdfCanvas.getContext("2d");
     const ovCtx = overlayCanvas.getContext("2d");
+    const zoomPctLabel = document.getElementById("zoomPctLabel");
 
     function computeSafeRenderScale(pageW, pageH, targetZoom) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -930,7 +905,7 @@ startxref
       const centerYRatio = (workspace.scrollTop + workspace.clientHeight / 2) / Math.max(1, workspace.scrollHeight);
 
       state.zoom = clamped;
-      syncZoomSelect();
+      zoomPctLabel.textContent = Math.round(state.zoom * 100) + "%";
       await renderCurrentPage();
 
       if (oldZoom !== clamped) {
@@ -939,33 +914,9 @@ startxref
       }
     }
 
-    function syncZoomSelect() {
-      const sel = document.getElementById("zoomSelect");
-      const valStr = String(state.zoom);
-      let matched = false;
-      for (const opt of sel.options) {
-        if (Math.abs(parseFloat(opt.value) - state.zoom) < 0.02) {
-          sel.value = opt.value;
-          matched = true;
-          break;
-        }
-      }
-      if (!matched) {
-        let custom = sel.querySelector('option[data-custom="1"]');
-        if (!custom) {
-          custom = document.createElement("option");
-          custom.dataset.custom = "1";
-          sel.appendChild(custom);
-        }
-        custom.value = valStr;
-        custom.textContent = Math.round(state.zoom * 100) + "%";
-        sel.value = valStr;
-      }
-    }
-
     async function fitToScreen() {
       if (!state.basePageWidth) return;
-      const availW = Math.max(200, workspace.clientWidth - 32);
+      const availW = Math.max(200, workspace.clientWidth - 28);
       const fitZ = Math.min(2.0, Math.max(0.25, availW / state.basePageWidth));
       await setZoom(fitZ);
       workspace.scrollLeft = 0;
@@ -974,8 +925,86 @@ startxref
 
     document.getElementById("btnZoomIn").onclick = () => setZoom(state.zoom + 0.25);
     document.getElementById("btnZoomOut").onclick = () => setZoom(state.zoom - 0.25);
+    document.getElementById("btnZoom100").onclick = () => setZoom(1.0);
     document.getElementById("btnZoomFit").onclick = () => fitToScreen();
-    document.getElementById("zoomSelect").onchange = (e) => setZoom(parseFloat(e.target.value));
+
+    // Pincement tactile à deux doigts dans la zone de travail
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1.0;
+
+    function touchDistance(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    workspace.addEventListener("touchstart", e => {
+      if (e.touches.length === 2) {
+        hideAim();
+        pinchStartDist = touchDistance(e.touches[0], e.touches[1]);
+        pinchStartZoom = state.zoom;
+      }
+    }, { passive: true });
+
+    workspace.addEventListener("touchmove", e => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = touchDistance(e.touches[0], e.touches[1]);
+        const factor = dist / pinchStartDist;
+        const target = Math.min(4.0, Math.max(0.25, pinchStartZoom * factor));
+        state.zoom = target;
+        zoomPctLabel.textContent = Math.round(state.zoom * 100) + "%";
+        const cssW = Math.round(state.basePageWidth * state.zoom);
+        const cssH = Math.round(state.basePageHeight * state.zoom);
+        canvasStack.style.width = cssW + "px";
+        canvasStack.style.height = cssH + "px";
+        pdfCanvas.style.width = cssW + "px";
+        pdfCanvas.style.height = cssH + "px";
+        overlayCanvas.style.width = cssW + "px";
+        overlayCanvas.style.height = cssH + "px";
+      }
+    }, { passive: false });
+
+    workspace.addEventListener("touchend", async e => {
+      if (pinchStartDist > 0 && e.touches.length < 2) {
+        pinchStartDist = 0;
+        await setZoom(state.zoom);
+      }
+    }, { passive: true });
+
+    // --- Modes : Déplacer par défaut + Mesures en option ---
+    function setMode(newMode) {
+      state.mode = newMode;
+      state.pendingPoints = [];
+      hideAim();
+
+      document.querySelectorAll(".tool-btn[data-mode]").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === newMode);
+      });
+
+      if (newMode === "pan") {
+        workspace.classList.remove("measuring");
+      } else {
+        workspace.classList.add("measuring");
+      }
+      updateHint();
+      drawOverlay();
+    }
+
+    document.querySelectorAll(".tool-btn[data-mode]").forEach(btn => {
+      btn.onclick = () => setMode(btn.dataset.mode);
+    });
+
+    function updateHint() {
+      const hint = document.getElementById("hintText");
+      if (state.mode === "pan") {
+        hint.textContent = "Déplacer actif : glissez, pincez ou utilisez - / +.";
+      } else if (state.mode === "calibrate") {
+        hint.textContent = "Échelle : glissez le doigt pour placer 2 points sur une cote.";
+      } else if (state.mode === "distance") {
+        hint.textContent = "Distance : glissez le doigt pour placer 2 points.";
+      } else {
+        hint.textContent = "Surface / Volume : placez 3+ points puis 'Fermer zone'.";
+      }
+    }
 
     async function openPdfEditor(fileEntry) {
       state.currentFile = fileEntry;
@@ -983,7 +1012,7 @@ startxref
       state.measures = [];
       state.metersPerPdfPt = null;
       state.pageNum = 1;
-      setMeasureActive(false);
+      setMode("pan");
 
       document.getElementById("currentPdfName").textContent = fileEntry.name;
       updateScaleBadge();
@@ -1035,59 +1064,11 @@ startxref
     };
 
     document.getElementById("btnBackHome").onclick = () => {
-      setMeasureActive(false);
+      setMode("pan");
       editorScreen.classList.remove("active");
       homeScreen.classList.add("active");
       renderPdfList();
     };
-
-    // --- Activation / Désactivation du mode Mesure ---
-    const btnToggleMeasure = document.getElementById("btnToggleMeasure");
-
-    function setMeasureActive(active) {
-      state.measureActive = Boolean(active);
-      hideAim();
-      if (state.measureActive) {
-        btnToggleMeasure.textContent = "Mesurer : ON";
-        btnToggleMeasure.classList.add("on");
-        workspace.classList.add("measuring");
-      } else {
-        btnToggleMeasure.textContent = "Mesurer : OFF";
-        btnToggleMeasure.classList.remove("on");
-        workspace.classList.remove("measuring");
-      }
-      updateHint();
-      drawOverlay();
-    }
-
-    btnToggleMeasure.onclick = () => {
-      setMeasureActive(!state.measureActive);
-    };
-
-    document.querySelectorAll(".tool-btn[data-mode]").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tool-btn[data-mode]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.mode = btn.dataset.mode;
-        state.pendingPoints = [];
-        setMeasureActive(true);
-      };
-    });
-
-    function updateHint() {
-      const hint = document.getElementById("hintText");
-      if (!state.measureActive) {
-        hint.textContent = "Déplacement libre : glissez et zoomez (- / +). Activez 'Mesurer' pour pointer.";
-        return;
-      }
-      if (state.mode === "calibrate") {
-        hint.textContent = "Échelle (ON) : glissez le doigt pour placer 2 points sur une cote.";
-      } else if (state.mode === "distance") {
-        hint.textContent = "Distance (ON) : glissez le doigt pour placer 2 points.";
-      } else {
-        hint.textContent = "Surface / Volume (ON) : placez 3+ points puis 'Fermer zone'.";
-      }
-    }
 
     function updateScaleBadge() {
       const badge = document.getElementById("scaleBadge");
@@ -1181,7 +1162,7 @@ startxref
         row.className = "measure-row";
         row.innerHTML = `
           <span><strong>#${idx + 1}</strong> ${escapeHtml(m.label)}</span>
-          <button class="btn" style="padding:3px 8px; font-size:0.74rem;">Suppr.</button>
+          <button type="button" class="btn" style="padding:3px 8px; font-size:0.74rem;">Suppr.</button>
         `;
         row.querySelector("button").onclick = () => {
           state.measures = state.measures.filter(item => item.id !== m.id);
@@ -1192,7 +1173,6 @@ startxref
       });
     }
 
-    // --- Conversions coordonnées Canvas <-> Points PDF ---
     function clientToPdfPoint(clientX, clientY) {
       const rect = overlayCanvas.getBoundingClientRect();
       const normX = (clientX - rect.left) / Math.max(1, rect.width);
@@ -1277,7 +1257,7 @@ startxref
     }
 
     overlayCanvas.addEventListener("pointerdown", e => {
-      if (!state.measureActive) return;
+      if (state.mode === "pan") return;
       e.preventDefault();
       overlayCanvas.setPointerCapture(e.pointerId);
       state.pointerActive = true;
@@ -1286,14 +1266,14 @@ startxref
     });
 
     overlayCanvas.addEventListener("pointermove", e => {
-      if (!state.measureActive || !state.pointerActive) return;
+      if (state.mode === "pan" || !state.pointerActive) return;
       e.preventDefault();
       updateAimFromClient(e.clientX, e.clientY);
       drawOverlay();
     });
 
     overlayCanvas.addEventListener("pointerup", async e => {
-      if (!state.measureActive || !state.pointerActive) return;
+      if (state.mode === "pan" || !state.pointerActive) return;
       e.preventDefault();
       updateAimFromClient(e.clientX, e.clientY);
       const aimClientX = e.clientX;
@@ -1364,7 +1344,6 @@ startxref
       }
     }
 
-    // --- Dessin du calque de mesures ---
     function drawOverlay() {
       ovCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
 
