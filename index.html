@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="theme-color" content="#0f172a" />
   <title>mesuron_pdf — Mesures & Volumes sur PDF</title>
 
-  <!-- Bibliothèques locales / CDN avec repli hors-ligne -->
+  <!-- Bibliothèques PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
@@ -38,7 +38,6 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
-      touch-action: manipulation;
     }
 
     .screen {
@@ -237,8 +236,9 @@
       background: #090d16;
       display: flex;
       align-items: flex-start;
-      justify-content: center;
+      justify-content: flex-start;
       padding: 12px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .canvas-stack {
@@ -246,11 +246,13 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
       user-select: none;
       -webkit-user-select: none;
+      flex-shrink: 0;
     }
 
     canvas.layer {
       display: block;
       position: relative;
+      background: #ffffff;
     }
 
     #overlayCanvas {
@@ -258,6 +260,11 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      background: transparent;
+      touch-action: pan-x pan-y;
+    }
+
+    #overlayCanvas.measure-mode {
       touch-action: none;
     }
 
@@ -444,7 +451,8 @@
     </header>
 
     <div class="toolbar">
-      <button class="tool-btn active" data-mode="calibrate">1. Échelle</button>
+      <button class="tool-btn active" data-mode="pan">Déplacer</button>
+      <button class="tool-btn" data-mode="calibrate">1. Échelle</button>
       <button class="tool-btn" data-mode="distance">2. Distance</button>
       <button class="tool-btn" data-mode="area">3. Surface / Volume</button>
       <button class="tool-btn" id="btnClosePoly" title="Fermer le polygone">Fermer zone</button>
@@ -465,7 +473,7 @@
 
     <div class="status-bar">
       <span id="scaleBadge">Échelle : non calibrée</span>
-      <span id="hintText" style="color:var(--muted);">Glissez le doigt : la croix est décalée au-dessus.</span>
+      <span id="hintText" style="color:var(--muted);">Déplacer : faites glisser ou pincez le plan.</span>
     </div>
 
     <div class="results-panel" id="resultsPanel">
@@ -490,25 +498,23 @@
   </div>
 
   <script>
-    // Configuration PDF.js
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // Décalage vertical de la croix au-dessus du doigt (en pixels)
     const CROSSHAIR_OFFSET_Y = 95;
 
     const state = {
-      files: [], // { id, name, size, bytes (Uint8Array), handle? }
+      files: [],
       currentFile: null,
       pdfDoc: null,
       pageNum: 1,
-      scaleRender: 1.5,
-      mode: "calibrate", // calibrate | distance | area
-      metersPerPixel: null, // m / px canvas
+      scaleRender: 1.0,
+      mode: "pan", // pan | calibrate | distance | area
+      metersPerPixel: null,
       pendingPoints: [],
-      measures: [], // { id, type, label, points, areaM2?, volumeM3? }
+      measures: [],
       pointerActive: false,
       aimX: 0,
       aimY: 0,
@@ -693,7 +699,6 @@
       e.target.value = "";
     };
 
-    // Génère un PDF minimal valide sans dépendance externe
     function createSamplePlanPdfBytes() {
       const pdfContent = `%PDF-1.4
 1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
@@ -760,6 +765,7 @@ startxref
       state.pendingPoints = [];
       state.measures = [];
       state.metersPerPixel = null;
+      setMode("pan");
       document.getElementById("currentPdfName").textContent = fileEntry.name;
       updateScaleBadge();
       renderMeasuresList();
@@ -767,42 +773,61 @@ startxref
       homeScreen.classList.remove("active");
       editorScreen.classList.add("active");
 
-      const copyForPdfJs = new Uint8Array(fileEntry.bytes);
-      const loadingTask = pdfjsLib.getDocument({ data: copyForPdfJs });
-      state.pdfDoc = await loadingTask.promise;
-      const page = await state.pdfDoc.getPage(1);
-      const viewport = page.getViewport({ scale: state.scaleRender });
+      try {
+        const copyForPdfJs = new Uint8Array(fileEntry.bytes);
+        const loadingTask = pdfjsLib.getDocument({ data: copyForPdfJs });
+        state.pdfDoc = await loadingTask.promise;
+        const page = await state.pdfDoc.getPage(1);
+        const viewport = page.getViewport({ scale: state.scaleRender });
 
-      pdfCanvas.width = Math.round(viewport.width);
-      pdfCanvas.height = Math.round(viewport.height);
-      overlayCanvas.width = pdfCanvas.width;
-      overlayCanvas.height = pdfCanvas.height;
+        pdfCanvas.width = Math.max(1, Math.round(viewport.width));
+        pdfCanvas.height = Math.max(1, Math.round(viewport.height));
+        overlayCanvas.width = pdfCanvas.width;
+        overlayCanvas.height = pdfCanvas.height;
 
-      await page.render({ canvasContext: pdfCtx, viewport }).promise;
-      drawOverlay();
+        pdfCtx.fillStyle = "#ffffff";
+        pdfCtx.fillRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+
+        await page.render({ canvasContext: pdfCtx, viewport }).promise;
+        drawOverlay();
+      } catch (err) {
+        await showModal({
+          title: "Erreur d'affichage PDF",
+          desc: "Impossible d'afficher ce PDF : " + (err && err.message ? err.message : String(err)),
+          buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
+        });
+      }
     }
 
     document.getElementById("btnBackHome").onclick = () => {
+      hideAim();
       editorScreen.classList.remove("active");
       homeScreen.classList.add("active");
       renderPdfList();
     };
 
     // --- Modes & outils ---
+    function setMode(newMode) {
+      state.mode = newMode;
+      state.pendingPoints = [];
+      hideAim();
+      document.querySelectorAll(".tool-btn[data-mode]").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === newMode);
+      });
+      overlayCanvas.classList.toggle("measure-mode", newMode !== "pan");
+      updateHint();
+      drawOverlay();
+    }
+
     document.querySelectorAll(".tool-btn[data-mode]").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tool-btn[data-mode]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.mode = btn.dataset.mode;
-        state.pendingPoints = [];
-        updateHint();
-        drawOverlay();
-      };
+      btn.onclick = () => setMode(btn.dataset.mode);
     });
 
     function updateHint() {
       const hint = document.getElementById("hintText");
-      if (state.mode === "calibrate") {
+      if (state.mode === "pan") {
+        hint.textContent = "Déplacer : faites glisser ou pincez le plan.";
+      } else if (state.mode === "calibrate") {
         hint.textContent = "Échelle : placez 2 points sur une cote connue.";
       } else if (state.mode === "distance") {
         hint.textContent = "Distance : placez 2 points pour mesurer en mètres.";
@@ -943,11 +968,10 @@ startxref
       state.aimX = pt.x;
       state.aimY = pt.y;
 
-      // Dessin loupe (zoom 2.2x)
       const zoom = 2.2;
       const srcSize = loupeCanvas.width / zoom;
       loupeCtx.clearRect(0, 0, loupeCanvas.width, loupeCanvas.height);
-      loupeCtx.fillStyle = "#0f172a";
+      loupeCtx.fillStyle = "#ffffff";
       loupeCtx.fillRect(0, 0, loupeCanvas.width, loupeCanvas.height);
       loupeCtx.drawImage(
         pdfCanvas,
@@ -972,7 +996,6 @@ startxref
         loupeCanvas.height
       );
 
-      // Réticule central de la loupe
       loupeCtx.strokeStyle = "#f97316";
       loupeCtx.lineWidth = 1.5;
       const mid = loupeCanvas.width / 2;
@@ -991,6 +1014,7 @@ startxref
     }
 
     overlayCanvas.addEventListener("pointerdown", e => {
+      if (state.mode === "pan") return;
       e.preventDefault();
       overlayCanvas.setPointerCapture(e.pointerId);
       state.pointerActive = true;
@@ -999,14 +1023,14 @@ startxref
     });
 
     overlayCanvas.addEventListener("pointermove", e => {
-      if (!state.pointerActive) return;
+      if (state.mode === "pan" || !state.pointerActive) return;
       e.preventDefault();
       updateAimFromClient(e.clientX, e.clientY);
       drawOverlay();
     });
 
     overlayCanvas.addEventListener("pointerup", async e => {
-      if (!state.pointerActive) return;
+      if (state.mode === "pan" || !state.pointerActive) return;
       e.preventDefault();
       updateAimFromClient(e.clientX, e.clientY);
       const pt = { x: state.aimX, y: state.aimY };
@@ -1078,7 +1102,6 @@ startxref
     function drawOverlay() {
       ovCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
 
-      // Mesures validées
       state.measures.forEach(m => {
         if (!m.points || m.points.length < 2) return;
         ovCtx.save();
@@ -1113,7 +1136,6 @@ startxref
         ovCtx.restore();
       });
 
-      // Points en cours
       if (state.pendingPoints.length) {
         ovCtx.save();
         ovCtx.strokeStyle = "#f97316";
@@ -1243,7 +1265,6 @@ startxref
         state.files.unshift(savedEntry);
         await savePdfToDb(savedEntry);
 
-        // Écriture directe dans le dossier si disponible
         if (state.dirHandle && state.dirHandle.getFileHandle) {
           try {
             const fh = await state.dirHandle.getFileHandle(outName, { create: true });
@@ -1253,7 +1274,6 @@ startxref
           } catch (_) {}
         }
 
-        // Téléchargement local
         const blob = new Blob([outBytes], { type: "application/pdf" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1288,7 +1308,6 @@ startxref
       }
     };
 
-    // Initialisation au chargement
     (async () => {
       try {
         const stored = await loadPdfsFromDb();
