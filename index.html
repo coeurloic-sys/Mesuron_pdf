@@ -193,20 +193,52 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .folder-chip {
+    .folder-chip-wrap {
+      display: inline-flex;
+      align-items: center;
       border: 1px solid var(--border);
       background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .folder-chip-wrap.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .folder-chip {
+      border: none;
+      background: transparent;
       color: var(--text);
       padding: 5px 10px;
-      border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .folder-chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
+    .folder-chip-wrap.active .folder-chip {
+      color: #fff;
+    }
+
+    .folder-del-btn {
+      border: none;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      background: transparent;
+      color: #fca5a5;
+      padding: 5px 8px 5px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .folder-del-btn:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fff;
+    }
+
+    .folder-chip-wrap.active .folder-del-btn {
       color: #fff;
     }
 
@@ -595,7 +627,9 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <strong>Fichiers PDF rangés</strong>
-          <button type="button" class="btn btn-sm" id="btnAddFolder">+ Nouveau dossier</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnAddFolder">+ Nouveau dossier</button>
+          </div>
         </div>
 
         <div class="folder-bar" id="folderBar"></div>
@@ -844,20 +878,70 @@
       }[m]));
     }
 
+    async function deleteFolder(folderName) {
+      if (folderName === "Général") return;
+      const filesInFolder = state.files.filter(f => (f.folder || "Général") === folderName);
+      const desc = filesInFolder.length
+        ? `Supprimer le dossier « ${folderName} » ?\nLes ${filesInFolder.length} PDF qu'il contient seront déplacés dans « Général ».`
+        : `Voulez-vous vraiment supprimer le dossier « ${folderName} » ?`;
+
+      const res = await showModal({
+        title: "Supprimer le répertoire",
+        desc,
+        buttons: [
+          { label: "Annuler", value: "cancel" },
+          { label: "Supprimer", value: "delete", className: "btn-danger" }
+        ]
+      });
+      if (res.action !== "delete") return;
+
+      for (const f of filesInFolder) {
+        f.folder = "Général";
+        await savePdfToDb(f);
+      }
+      state.folders = state.folders.filter(fn => fn !== folderName);
+      if (!state.folders.includes("Général")) {
+        state.folders.unshift("Général");
+      }
+      saveFolders(state.folders);
+      if (state.activeFolder === folderName) {
+        state.activeFolder = "Tous";
+      }
+      renderPdfList();
+    }
+
     function renderFolderBar() {
       folderBarEl.innerHTML = "";
       const allFolders = ["Tous", ...state.folders];
       allFolders.forEach(folderName => {
+        const wrap = document.createElement("div");
+        wrap.className = "folder-chip-wrap" + (state.activeFolder === folderName ? " active" : "");
+
         const chip = document.createElement("button");
         chip.type = "button";
-        chip.className = "folder-chip" + (state.activeFolder === folderName ? " active" : "");
+        chip.className = "folder-chip";
         chip.textContent = folderName === "Tous" ? "Tous les PDF" : "📁 " + folderName;
         chip.onclick = () => {
           state.activeFolder = folderName;
           renderFolderBar();
           renderPdfList();
         };
-        folderBarEl.appendChild(chip);
+        wrap.appendChild(chip);
+
+        if (folderName !== "Tous" && folderName !== "Général") {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "folder-del-btn";
+          delBtn.title = `Supprimer le dossier ${folderName}`;
+          delBtn.textContent = "×";
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            deleteFolder(folderName);
+          };
+          wrap.appendChild(delBtn);
+        }
+
+        folderBarEl.appendChild(wrap);
       });
     }
 
