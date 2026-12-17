@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
   <meta name="theme-color" content="#0f172a" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <title>mesuron_pdf — Mesures & Volumes sur PDF</title>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="libs/pdf.min.js"></script>
+  <script src="libs/pdf-lib.min.js"></script>
 
   <style>
     :root {
@@ -583,8 +584,7 @@
 
   <script>
     if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "libs/pdf.worker.min.js";
     }
 
     const CROSSHAIR_OFFSET_Y = 95;
@@ -601,7 +601,7 @@
       basePageWidth: 595,
       basePageHeight: 842,
       renderScaleUsed: 1.0,
-      mode: "pan", // pan | calibrate | distance | area
+      mode: "pan",
       metersPerPdfPt: null,
       pendingPoints: [],
       measures: [],
@@ -1007,6 +1007,15 @@ startxref
     }
 
     async function openPdfEditor(fileEntry) {
+      if (!window.pdfjsLib) {
+        await showModal({
+          title: "Bibliothèque manquante",
+          desc: "Assurez-vous que les fichiers libs/pdf.min.js et libs/pdf.worker.min.js sont bien présents dans votre dépôt.",
+          buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
+        });
+        return;
+      }
+
       state.currentFile = fileEntry;
       state.pendingPoints = [];
       state.measures = [];
@@ -1023,7 +1032,10 @@ startxref
 
       try {
         const copyForPdfJs = new Uint8Array(fileEntry.bytes);
-        const loadingTask = pdfjsLib.getDocument({ data: copyForPdfJs });
+        const loadingTask = pdfjsLib.getDocument({
+          data: copyForPdfJs,
+          isEvalSupported: false
+        });
         state.pdfDoc = await loadingTask.promise;
         state.numPages = state.pdfDoc.numPages || 1;
 
@@ -1436,7 +1448,7 @@ startxref
       if (!state.currentFile || !window.PDFLib) {
         await showModal({
           title: "Enregistrement indisponible",
-          desc: "Bibliothèque PDF non chargée ou aucun fichier ouvert.",
+          desc: "Bibliothèque libs/pdf-lib.min.js non chargée ou aucun fichier ouvert.",
           buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
         });
         return;
