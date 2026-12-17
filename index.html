@@ -619,9 +619,11 @@
         <div class="actions-row">
           <button type="button" class="btn btn-primary" id="btnPickFolder">Choisir un dossier</button>
           <button type="button" class="btn" id="btnImportFiles">Importer des PDF</button>
+          <button type="button" class="btn" id="btnImportZip">Importer un .zip</button>
           <button type="button" class="btn btn-ok" id="btnSamplePdf">+ Plan de test</button>
         </div>
         <input type="file" id="hiddenFileInput" accept="application/pdf,.pdf" multiple style="display:none" />
+        <input type="file" id="hiddenZipInput" accept=".zip,application/zip,application/x-zip-compressed" style="display:none" />
       </div>
 
       <div class="card">
@@ -1031,6 +1033,97 @@
       });
     }
 
+    // --- Extraction locale d'archives .zip (STORE + DEFLATE) ---
+    async function inflateRawDeflate(compBytes) {
+      if (typeof DecompressionStream !== "undefined") {
+        const ds = new DecompressionStream("deflate-raw");
+        const stream = new Blob([compBytes]).stream().pipeThrough(ds);
+        const buf = await new Response(stream).arrayBuffer();
+        return new Uint8Array(buf);
+      }
+      throw new Error("Décompression DEFLATE non supportée sur ce navigateur.");
+    }
+
+    async function extractPdfsFromZipBuffer(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+      // Recherche de l'End of Central Directory (0x06054b50)
+      let eocdOffset = -1;
+      const minSearch = Math.max(0, bytes.length - 65557);
+      for (let i = bytes.length - 22; i >= minSearch; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) {
+        throw new Error("Archive .zip invalide ou corrompue.");
+      }
+
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      const cdOffset = view.getUint32(eocdOffset + 16, true);
+      const decoder = new TextDecoder("utf-8");
+      const extracted = [];
+
+      let pos = cdOffset;
+      for (let i = 0; i < totalEntries; i++) {
+        if (pos + 46 > bytes.length || view.getUint32(pos, true) !== 0x02014b50) {
+          break;
+        }
+        const method = view.getUint16(pos + 10, true);
+        const compSize = view.getUint32(pos + 20, true);
+        const nameLen = view.getUint16(pos + 28, true);
+        const extraLen = view.getUint16(pos + 30, true);
+        const commentLen = view.getUint16(pos + 32, true);
+        const localHeaderOffset = view.getUint32(pos + 42, true);
+
+        const rawName = bytes.subarray(pos + 46, pos + 46 + nameLen);
+        const entryPath = decoder.decode(rawName);
+        pos += 46 + nameLen + extraLen + commentLen;
+
+        if (
+          !entryPath ||
+          entryPath.endsWith("/") ||
+          entryPath.endsWith("\\") ||
+          entryPath.startsWith("__MACOSX/") ||
+          !entryPath.toLowerCase().endsWith(".pdf")
+        ) {
+          continue;
+        }
+
+        if (localHeaderOffset + 30 > bytes.length || view.getUint32(localHeaderOffset, true) !== 0x04034b50) {
+          continue;
+        }
+        const localNameLen = view.getUint16(localHeaderOffset + 26, true);
+        const localExtraLen = view.getUint16(localHeaderOffset + 28, true);
+        const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+        const dataEnd = dataStart + compSize;
+        if (dataEnd > bytes.length) continue;
+
+        const compSlice = bytes.subarray(dataStart, dataEnd);
+        let pdfBytes;
+        if (method === 0) {
+          pdfBytes = new Uint8Array(compSlice);
+        } else if (method === 8) {
+          pdfBytes = await inflateRawDeflate(compSlice);
+        } else {
+          continue;
+        }
+
+        const cleanName = entryPath.split("/").pop().split("\\").pop();
+        if (cleanName && pdfBytes.length > 0) {
+          extracted.push({
+            name: cleanName,
+            bytes: pdfBytes,
+            size: pdfBytes.length
+          });
+        }
+      }
+
+      return extracted;
+    }
+
     // --- Dossier / Import / Plan de test ---
     document.getElementById("btnPickFolder").onclick = async () => {
       if (window.showDirectoryPicker) {
@@ -1096,6 +1189,53 @@
       }
       renderPdfList();
       e.target.value = "";
+    };
+
+    document.getElementById("btnImportZip").onclick = () => {
+      document.getElementById("hiddenZipInput").click();
+    };
+
+    document.getElementById("hiddenZipInput").onchange = async (e) => {
+      const zipFiles = Array.from(e.target.files || []);
+      if (!zipFiles.length) return;
+      const targetFolder = state.activeFolder === "Tous" ? "Général" : state.activeFolder;
+      let importedCount = 0;
+
+      try {
+        for (const zf of zipFiles) {
+          const buf = await zf.arrayBuffer();
+          const pdfs = await extractPdfsFromZipBuffer(buf);
+          for (const pdf of pdfs) {
+            const entry = {
+              id: "zip_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+              name: pdf.name,
+              size: pdf.size,
+              bytes: pdf.bytes,
+              folder: targetFolder,
+              metersPerPdfPt: null
+            };
+            state.files.unshift(entry);
+            await savePdfToDb(entry);
+            importedCount++;
+          }
+        }
+        renderPdfList();
+        await showModal({
+          title: "Importation .zip",
+          desc: importedCount
+            ? `${importedCount} fichier(s) PDF extrait(s) et rangé(s) dans « ${targetFolder} ».`
+            : "Aucun fichier .pdf trouvé dans l'archive .zip sélectionnée.",
+          buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
+        });
+      } catch (err) {
+        await showModal({
+          title: "Erreur d'importation .zip",
+          desc: err && err.message ? err.message : String(err),
+          buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
+        });
+      } finally {
+        e.target.value = "";
+      }
     };
 
     function createSamplePlanPdfBytes() {
