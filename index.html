@@ -7,8 +7,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <title>mesuron_pdf — Mesures & Volumes sur PDF</title>
 
-  <script src="libs/pdf.min.js"></script>
   <script src="libs/pdf-lib.min.js"></script>
+  <script type="module">
+    import * as pdfjsLib from "./libs/pdf.min.js";
+    window.pdfjsLib = pdfjsLib;
+    if (pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "./libs/pdf.worker.min.js";
+    }
+  </script>
 
   <style>
     :root {
@@ -683,10 +689,6 @@
   </div>
 
   <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "libs/pdf.worker.min.js";
-    }
-
     const CROSSHAIR_OFFSET_Y = 95;
     const MAX_CANVAS_SIDE = 3200;
     const MAX_CANVAS_AREA = 6500000;
@@ -1277,7 +1279,7 @@ startxref
 
       try {
         const copyForPdfJs = new Uint8Array(fileEntry.bytes);
-        const loadingTask = pdfjsLib.getDocument({
+        const loadingTask = window.pdfjsLib.getDocument({
           data: copyForPdfJs,
           isEvalSupported: false
         });
