@@ -1,3757 +1,1879 @@
 <!DOCTYPE html>
-
 <html lang="fr">
-
 <head>
-
   <meta charset="UTF-8" />
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-
   <meta name="theme-color" content="#0f172a" />
-
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';" />
-
   <title>mesuron_pdf — Mesures & Volumes sur PDF</title>
 
-
-
   <script src="libs/pdf.min.js"></script>
-
   <script src="libs/pdf-lib.min.js"></script>
 
-
-
   <style>
-
     :root {
-
       --bg: #0f172a;
-
       --panel: #1e293b;
-
       --panel-2: #334155;
-
       --text: #f8fafc;
-
       --muted: #94a3b8;
-
       --accent: #f97316;
-
       --accent-hover: #ea580c;
-
       --ok: #22c55e;
-
       --danger: #ef4444;
-
       --border: rgba(255, 255, 255, 0.14);
-
     }
-
-
 
     * {
-
       box-sizing: border-box;
-
       -webkit-tap-highlight-color: transparent;
-
     }
-
-
 
     html, body {
-
       margin: 0;
-
       padding: 0;
-
       width: 100%;
-
       height: 100%;
-
       background: var(--bg);
-
       color: var(--text);
-
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
       overflow: hidden;
-
     }
-
-
 
     .screen {
-
       display: none;
-
       width: 100%;
-
       height: 100%;
-
       flex-direction: column;
-
     }
-
-
 
     .screen.active {
-
       display: flex;
-
     }
-
-
 
     header {
-
       display: flex;
-
       align-items: center;
-
       justify-content: space-between;
-
       gap: 8px;
-
       padding: 8px 12px;
-
       background: var(--panel);
-
       border-bottom: 1px solid var(--border);
-
       z-index: 20;
-
       flex-wrap: wrap;
-
       flex-shrink: 0;
-
     }
-
-
 
     .brand {
-
       display: flex;
-
       align-items: center;
-
       gap: 8px;
-
       font-weight: 700;
-
       font-size: 1.05rem;
-
     }
-
-
 
     .badge {
-
       font-size: 0.7rem;
-
       padding: 2px 6px;
-
       border-radius: 999px;
-
       background: rgba(34, 197, 94, 0.16);
-
       color: #86efac;
-
       border: 1px solid rgba(34, 197, 94, 0.35);
-
     }
-
-
 
     .scale-tick {
-
       display: inline-flex;
-
       align-items: center;
-
       gap: 4px;
-
       font-size: 0.72rem;
-
       font-weight: 700;
-
       padding: 2px 7px;
-
       border-radius: 999px;
-
       background: rgba(34, 197, 94, 0.18);
-
       color: #4ade80;
-
       border: 1px solid rgba(34, 197, 94, 0.45);
-
       margin-left: 6px;
-
     }
-
-
 
     .btn {
-
       border: 1px solid var(--border);
-
       background: var(--panel-2);
-
       color: var(--text);
-
       padding: 7px 11px;
-
       border-radius: 8px;
-
       font-size: 0.84rem;
-
       font-weight: 600;
-
       cursor: pointer;
-
       display: inline-flex;
-
       align-items: center;
-
       justify-content: center;
-
       gap: 6px;
-
     }
-
-
 
     .btn:active {
-
       transform: scale(0.98);
-
     }
-
-
 
     .btn-sm {
-
       padding: 6px 9px;
-
       font-size: 0.8rem;
-
     }
-
-
 
     .btn-primary {
-
       background: var(--accent);
-
       border-color: var(--accent);
-
       color: #fff;
-
     }
-
-
 
     .btn-primary:hover {
-
       background: var(--accent-hover);
-
     }
-
-
 
     .btn-ok {
-
       background: #15803d;
-
       border-color: #22c55e;
-
       color: #fff;
-
     }
-
-
 
     .btn-danger {
-
       background: #991b1b;
-
       border-color: #ef4444;
-
       color: #fff;
-
     }
-
-
 
     /* Accueil & Répertoire */
-
     #homeScreen {
-
       overflow-y: auto;
-
     }
-
-
 
     .home-content {
-
       padding: 14px;
-
       max-width: 900px;
-
       width: 100%;
-
       margin: 0 auto;
-
       display: flex;
-
       flex-direction: column;
-
       gap: 14px;
-
     }
-
-
 
     .card {
-
       background: var(--panel);
-
       border: 1px solid var(--border);
-
       border-radius: 12px;
-
       padding: 14px;
-
     }
-
-
 
     .actions-row {
-
       display: flex;
-
       flex-wrap: wrap;
-
       gap: 8px;
-
       margin-top: 10px;
-
     }
-
-
 
     .dir-info {
-
       font-size: 0.85rem;
-
       color: var(--muted);
-
       margin-top: 6px;
-
       word-break: break-word;
-
     }
-
-
 
     .folder-bar {
-
       display: flex;
-
       flex-wrap: wrap;
-
       align-items: center;
-
       gap: 6px;
-
       margin-top: 10px;
-
       padding-bottom: 10px;
-
       border-bottom: 1px solid var(--border);
-
     }
-
-
 
     .folder-chip {
-
       border: 1px solid var(--border);
-
       background: var(--bg);
-
       color: var(--text);
-
       padding: 5px 10px;
-
       border-radius: 999px;
-
       font-size: 0.78rem;
-
       font-weight: 600;
-
       cursor: pointer;
-
     }
-
-
 
     .folder-chip.active {
-
       background: var(--accent);
-
       border-color: var(--accent);
-
       color: #fff;
-
     }
-
-
 
     .folder-select {
-
       padding: 5px 8px;
-
       border-radius: 8px;
-
       border: 1px solid var(--border);
-
       background: var(--bg);
-
       color: var(--text);
-
       font-size: 0.76rem;
-
     }
-
-
 
     .pdf-list {
-
       display: flex;
-
       flex-direction: column;
-
       gap: 8px;
-
       margin-top: 10px;
-
     }
-
-
 
     .pdf-item {
-
       display: flex;
-
       align-items: center;
-
       justify-content: space-between;
-
       gap: 10px;
-
       padding: 10px 12px;
-
       background: rgba(15, 23, 42, 0.65);
-
       border: 1px solid var(--border);
-
       border-radius: 10px;
-
       flex-wrap: wrap;
-
     }
-
-
 
     .pdf-item:hover {
-
       border-color: var(--accent);
-
     }
-
-
 
     .pdf-info {
-
       flex: 1;
-
       min-width: 180px;
-
       cursor: pointer;
-
     }
-
-
 
     .pdf-title {
-
       font-weight: 600;
-
       font-size: 0.92rem;
-
       display: flex;
-
       align-items: center;
-
       flex-wrap: wrap;
-
       gap: 4px;
-
     }
-
-
 
     .pdf-meta {
-
       font-size: 0.76rem;
-
       color: var(--muted);
-
       margin-top: 2px;
-
     }
-
-
 
     .pdf-actions {
-
       display: flex;
-
       align-items: center;
-
       gap: 6px;
-
       flex-wrap: wrap;
-
     }
-
-
 
     /* Barres d'outils Éditeur */
-
     .toolbar {
-
       display: flex;
-
       align-items: center;
-
       gap: 6px;
-
       padding: 6px 10px;
-
       background: var(--panel);
-
       border-bottom: 1px solid var(--border);
-
       overflow-x: auto;
-
       flex-shrink: 0;
-
     }
-
-
 
     .zoom-bar {
-
       display: flex;
-
       align-items: center;
-
       justify-content: space-between;
-
       gap: 8px;
-
       padding: 6px 10px;
-
       background: #162032;
-
       border-bottom: 1px solid var(--border);
-
       flex-shrink: 0;
-
       flex-wrap: wrap;
-
     }
-
-
 
     .zoom-controls {
-
       display: flex;
-
       align-items: center;
-
       gap: 6px;
-
     }
-
-
 
     .zoom-btn {
-
       width: 34px;
-
       height: 32px;
-
       border-radius: 8px;
-
       border: 1px solid rgba(255, 255, 255, 0.22);
-
       background: var(--panel-2);
-
       color: #ffffff;
-
       font-size: 1.15rem;
-
       font-weight: 700;
-
       line-height: 1;
-
       cursor: pointer;
-
       display: inline-flex;
-
       align-items: center;
-
       justify-content: center;
-
     }
-
-
 
     .zoom-btn:active {
-
       background: var(--accent);
-
       border-color: var(--accent);
-
     }
-
-
 
     .zoom-pct {
-
       min-width: 52px;
-
       text-align: center;
-
       font-size: 0.85rem;
-
       font-weight: 700;
-
       color: var(--text);
-
     }
-
-
 
     .tool-btn {
-
       border: 1px solid var(--border);
-
       background: var(--bg);
-
       color: var(--text);
-
       padding: 6px 10px;
-
       border-radius: 8px;
-
       font-size: 0.8rem;
-
       font-weight: 600;
-
       white-space: nowrap;
-
       cursor: pointer;
-
     }
-
-
 
     .tool-btn.active {
-
       background: var(--accent);
-
       border-color: var(--accent);
-
       color: #fff;
-
     }
-
-
 
     .input-inline {
-
       width: 66px;
-
       padding: 5px 7px;
-
       border-radius: 7px;
-
       border: 1px solid var(--border);
-
       background: var(--bg);
-
       color: var(--text);
-
       font-size: 0.8rem;
-
     }
-
-
 
     /* Zone d'affichage & déplacement */
-
     .workspace {
-
       position: relative;
-
       flex: 1;
-
       overflow: auto;
-
       -webkit-overflow-scrolling: touch;
-
       background: #090d16;
-
       display: flex;
-
       align-items: flex-start;
-
       justify-content: flex-start;
-
       padding: 14px;
-
       touch-action: pan-x pan-y pinch-zoom;
-
     }
-
-
 
     .workspace.measuring {
-
       overflow: hidden;
-
       touch-action: none;
-
     }
-
-
 
     .canvas-stack {
-
       position: relative;
-
       margin: auto;
-
       background: #ffffff;
-
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-
       user-select: none;
-
       -webkit-user-select: none;
-
       flex-shrink: 0;
-
     }
-
-
 
     canvas.layer {
-
       display: block;
-
       position: relative;
-
     }
-
-
 
     #overlayCanvas {
-
       position: absolute;
-
       inset: 0;
-
       width: 100%;
-
       height: 100%;
-
       pointer-events: none;
-
       touch-action: pan-x pan-y pinch-zoom;
-
     }
-
-
 
     .workspace.measuring #overlayCanvas {
-
       pointer-events: auto;
-
       touch-action: none;
-
     }
-
-
 
     /* Viseur excentré & Loupe centrée en haut */
-
     #crosshair {
-
       position: fixed;
-
       width: 44px;
-
       height: 44px;
-
       pointer-events: none;
-
       z-index: 50;
-
       display: none;
-
       transform: translate(-50%, -50%);
-
     }
-
-
 
     #crosshair::before, #crosshair::after {
-
       content: "";
-
       position: absolute;
-
       background: var(--accent);
-
       box-shadow: 0 0 2px #000;
-
     }
-
-
 
     #crosshair::before {
-
       left: 50%;
-
       top: 0;
-
       width: 2px;
-
       height: 100%;
-
       transform: translateX(-50%);
-
     }
-
-
 
     #crosshair::after {
-
       top: 50%;
-
       left: 0;
-
       height: 2px;
-
       width: 100%;
-
       transform: translateY(-50%);
-
     }
-
-
 
     #loupeBox {
-
       position: fixed;
-
       top: 10px;
-
       left: 50%;
-
       transform: translateX(-50%);
-
       width: 120px;
-
       height: 120px;
-
       border-radius: 50%;
-
       border: 3px solid var(--accent);
-
       overflow: hidden;
-
       background: #ffffff;
-
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72);
-
       z-index: 80;
-
       display: none;
-
       pointer-events: none;
-
     }
-
-
 
     #loupeCanvas {
-
       width: 100%;
-
       height: 100%;
-
       display: block;
-
     }
-
-
 
     /* Barre de validation du point sélectionné */
-
     #pointConfirmBar {
-
       position: fixed;
-
       bottom: 72px;
-
       left: 50%;
-
       transform: translateX(-50%);
-
       background: var(--panel);
-
       border: 1px solid var(--accent);
-
       border-radius: 12px;
-
       padding: 8px 12px;
-
       display: none;
-
       align-items: center;
-
       gap: 8px;
-
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-
       z-index: 90;
-
       white-space: nowrap;
-
     }
-
-
 
     .status-bar {
-
       display: flex;
-
       align-items: center;
-
       justify-content: space-between;
-
       gap: 10px;
-
       padding: 6px 12px;
-
       background: var(--panel);
-
       border-top: 1px solid var(--border);
-
       font-size: 0.78rem;
-
       flex-wrap: wrap;
-
       flex-shrink: 0;
-
     }
-
-
 
     .results-panel {
-
       background: var(--panel);
-
       border-top: 1px solid var(--border);
-
       max-height: 110px;
-
       overflow-y: auto;
-
       padding: 6px 12px;
-
       font-size: 0.8rem;
-
       flex-shrink: 0;
-
     }
-
-
 
     .measure-row {
-
       display: flex;
-
       justify-content: space-between;
-
       align-items: center;
-
       padding: 4px 0;
-
       border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
-
     }
-
-
 
     /* Modale */
-
     .modal-backdrop {
-
       position: fixed;
-
       inset: 0;
-
       background: rgba(0, 0, 0, 0.72);
-
       display: none;
-
       align-items: center;
-
       justify-content: center;
-
       padding: 16px;
-
       z-index: 100;
-
     }
-
-
 
     .modal-backdrop.open {
-
       display: flex;
-
     }
-
-
 
     .modal {
-
       background: var(--panel);
-
       border: 1px solid var(--border);
-
       border-radius: 12px;
-
       padding: 16px;
-
       width: 100%;
-
       max-width: 420px;
-
     }
-
-
 
     .modal h3 {
-
       margin: 0 0 8px;
-
       font-size: 1rem;
-
     }
-
-
 
     .modal p {
-
       margin: 0 0 12px;
-
       font-size: 0.85rem;
-
       color: var(--muted);
-
       line-height: 1.45;
-
       white-space: pre-line;
-
     }
-
-
 
     .modal input {
-
       width: 100%;
-
       padding: 9px 10px;
-
       border-radius: 8px;
-
       border: 1px solid var(--border);
-
       background: var(--bg);
-
       color: var(--text);
-
       margin-bottom: 12px;
-
       font-size: 0.95rem;
-
     }
-
-
 
     .modal-actions {
-
       display: flex;
-
       justify-content: flex-end;
-
       gap: 8px;
-
       flex-wrap: wrap;
-
     }
-
   </style>
-
 </head>
-
 <body>
 
-
-
   <!-- ÉCRAN 1 : ACCUEIL & RÉPERTOIRE -->
-
   <section id="homeScreen" class="screen active">
-
     <header>
-
       <div class="brand">
-
         <span>mesuron_pdf</span>
-
         <span class="badge">Hors ligne</span>
-
       </div>
-
       <button type="button" class="btn" id="btnHelpApk">APK / Installer</button>
-
     </header>
 
-
-
     <div class="home-content">
-
       <div class="card">
-
         <strong>Répertoire de plans PDF</strong>
-
         <div class="dir-info" id="dirStatus">Stockage interne hors ligne prêt. Sélectionnez un dossier ou importez des PDF.</div>
-
         <div class="actions-row">
-
           <button type="button" class="btn btn-primary" id="btnPickFolder">Choisir un dossier</button>
-
           <button type="button" class="btn" id="btnImportFiles">Importer des PDF</button>
-
           <button type="button" class="btn btn-ok" id="btnSamplePdf">+ Plan de test</button>
-
         </div>
-
         <input type="file" id="hiddenFileInput" accept="application/pdf,.pdf" multiple style="display:none" />
-
       </div>
 
-
-
       <div class="card">
-
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-
           <strong>Fichiers PDF rangés</strong>
-
           <button type="button" class="btn btn-sm" id="btnAddFolder">+ Nouveau dossier</button>
-
         </div>
-
-
 
         <div class="folder-bar" id="folderBar"></div>
 
-
-
         <div class="pdf-list" id="pdfList">
-
           <div class="pdf-meta">Aucun PDF chargé pour le moment.</div>
-
         </div>
-
       </div>
-
     </div>
-
   </section>
-
-
 
   <!-- ÉCRAN 2 : ÉDITEUR -->
-
   <section id="editorScreen" class="screen">
-
     <header>
-
       <button type="button" class="btn btn-sm" id="btnBackHome">← Dossier</button>
-
       <strong id="currentPdfName" style="font-size:0.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:42vw;">Plan.pdf</strong>
-
       <button type="button" class="btn btn-sm btn-ok" id="btnSavePdf">Enregistrer PDF</button>
-
     </header>
 
-
-
     <!-- Barre dédiée au zoom (- / +) -->
-
     <div class="zoom-bar">
-
       <div class="zoom-controls">
-
         <span style="font-size:0.78rem; color:var(--muted); font-weight:600;">Zoom :</span>
-
         <button type="button" class="zoom-btn" id="btnZoomOut" aria-label="Zoom arrière">−</button>
-
         <span class="zoom-pct" id="zoomPctLabel">100%</span>
-
         <button type="button" class="zoom-btn" id="btnZoomIn" aria-label="Zoom avant">+</button>
-
         <button type="button" class="btn btn-sm" id="btnZoom100">100%</button>
-
         <button type="button" class="btn btn-sm" id="btnZoomFit">Ajuster</button>
-
       </div>
-
-
 
       <div class="zoom-controls" id="pageControls" style="display:none;">
-
         <button type="button" class="zoom-btn" id="btnPrevPage">◀</button>
-
         <span id="pageIndicator" style="font-size:0.78rem; padding:0 4px;">1/1</span>
-
         <button type="button" class="zoom-btn" id="btnNextPage">▶</button>
-
       </div>
-
     </div>
-
-
 
     <!-- Barre des modes : Déplacement par défaut + Mesures en option -->
-
     <div class="toolbar">
-
       <button type="button" class="tool-btn active" data-mode="pan">Déplacer</button>
-
       <button type="button" class="tool-btn" data-mode="calibrate">1. Échelle</button>
-
       <button type="button" class="tool-btn" data-mode="distance">2. Distance</button>
-
       <button type="button" class="tool-btn" data-mode="area">3. Surface / Volume</button>
-
       <button type="button" class="tool-btn" id="btnClosePoly">Fermer zone</button>
-
       <button type="button" class="tool-btn" id="btnUndo">Annuler point</button>
-
       <button type="button" class="tool-btn btn-danger" id="btnClearAll">Effacer</button>
-
       <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:4px; margin-left:4px;">
-
         H (m):
-
         <input type="number" id="heightInput" class="input-inline" value="2.50" step="0.1" min="0.01" />
-
       </label>
-
     </div>
-
-
 
     <div class="workspace" id="workspace">
-
       <div class="canvas-stack" id="canvasStack">
-
         <canvas id="pdfCanvas" class="layer"></canvas>
-
         <canvas id="overlayCanvas" class="layer"></canvas>
-
       </div>
-
     </div>
-
-
 
     <div class="status-bar">
-
       <span id="scaleBadge">Échelle : non calibrée</span>
-
       <span id="hintText" style="color:var(--muted);">Déplacer actif : glissez le plan ou utilisez - / +.</span>
-
     </div>
-
-
 
     <div class="results-panel" id="resultsPanel">
-
       <div class="pdf-meta">Aucune mesure enregistrée sur ce plan.</div>
-
     </div>
-
   </section>
 
-
-
   <!-- VISEUR EXCENTRÉ & LOUPE EN HAUT AU CENTRE -->
-
   <div id="crosshair"></div>
-
   <div id="loupeBox">
-
     <canvas id="loupeCanvas" width="120" height="120"></canvas>
-
   </div>
-
-
 
   <!-- BARRE DE VALIDATION DU POINT -->
-
   <div id="pointConfirmBar">
-
     <span style="font-size:0.82rem; font-weight:600;">Valider ce point ?</span>
-
     <button type="button" class="btn btn-sm btn-ok" id="btnConfirmPoint">✓ Valider</button>
-
     <button type="button" class="btn btn-sm btn-danger" id="btnRetryPoint">↺ Recommencer</button>
-
   </div>
-
-
 
   <!-- MODALE GÉNÉRIQUE -->
-
   <div class="modal-backdrop" id="modalBackdrop">
-
     <div class="modal">
-
       <h3 id="modalTitle">Titre</h3>
-
       <p id="modalDesc">Description</p>
-
       <input type="text" id="modalInput" style="display:none;" />
-
       <div class="modal-actions" id="modalActions"></div>
-
     </div>
-
   </div>
 
-
-
   <script>
-
     if (window.pdfjsLib) {
-
       pdfjsLib.GlobalWorkerOptions.workerSrc = "libs/pdf.worker.min.js";
-
     }
-
-
 
     const CROSSHAIR_OFFSET_Y = 95;
-
     const MAX_CANVAS_SIDE = 3200;
-
     const MAX_CANVAS_AREA = 6500000;
-
     const FOLDERS_STORAGE_KEY = "mesuron_pdf_folders_v1";
 
-
-
     function loadFolders() {
-
       try {
-
         const raw = localStorage.getItem(FOLDERS_STORAGE_KEY);
-
         if (raw) {
-
           const parsed = JSON.parse(raw);
-
           if (Array.isArray(parsed) && parsed.length) return parsed;
-
         }
-
       } catch (_) {}
-
       return ["Général", "Plans RDC", "Plans Étage"];
-
     }
-
-
 
     function saveFolders(folders) {
-
       try {
-
         localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(folders));
-
       } catch (_) {}
-
     }
-
-
 
     const state = {
-
       files: [],
-
       folders: loadFolders(),
-
       activeFolder: "Tous",
-
       currentFile: null,
-
       pdfDoc: null,
-
       pageNum: 1,
-
       numPages: 1,
-
       zoom: 1.0,
-
       basePageWidth: 595,
-
       basePageHeight: 842,
-
       renderScaleUsed: 1.0,
-
       mode: "pan",
-
       metersPerPdfPt: null,
-
       pendingPoints: [],
-
       draftPoint: null,
-
       measures: [],
-
       pointerActive: false,
-
       aimCanvasX: 0,
-
       aimCanvasY: 0,
-
       dirHandle: null
-
     };
-
-
 
     // --- IndexedDB hors ligne ---
-
     function openDb() {
-
       return new Promise((resolve, reject) => {
-
         const req = indexedDB.open("mesuron_pdf_db", 1);
-
         req.onupgradeneeded = () => {
-
           const db = req.result;
-
           if (!db.objectStoreNames.contains("pdfs")) {
-
             db.createObjectStore("pdfs", { keyPath: "id" });
-
           }
-
         };
-
         req.onsuccess = () => resolve(req.result);
-
         req.onerror = () => reject(req.error);
-
       });
-
     }
-
-
 
     async function savePdfToDb(entry) {
-
       const db = await openDb();
-
       return new Promise((resolve, reject) => {
-
         const tx = db.transaction("pdfs", "readwrite");
-
         tx.objectStore("pdfs").put({
-
           id: entry.id,
-
           name: entry.name,
-
           size: entry.size,
-
           bytes: Array.from(entry.bytes),
-
           folder: entry.folder || "Général",
-
           metersPerPdfPt: entry.metersPerPdfPt || null
-
         });
-
         tx.oncomplete = () => resolve();
-
         tx.onerror = () => reject(tx.error);
-
       });
-
     }
-
-
 
     async function deletePdfFromDb(id) {
-
       const db = await openDb();
-
       return new Promise((resolve, reject) => {
-
         const tx = db.transaction("pdfs", "readwrite");
-
         tx.objectStore("pdfs").delete(id);
-
         tx.oncomplete = () => resolve();
-
         tx.onerror = () => reject(tx.error);
-
       });
-
     }
-
-
 
     async function loadPdfsFromDb() {
-
       const db = await openDb();
-
       return new Promise((resolve, reject) => {
-
         const tx = db.transaction("pdfs", "readonly");
-
         const req = tx.objectStore("pdfs").getAll();
-
         req.onsuccess = () => {
-
           const rows = (req.result || []).map(r => ({
-
             id: r.id,
-
             name: r.name,
-
             size: r.size,
-
             bytes: new Uint8Array(r.bytes),
-
             folder: r.folder || "Général",
-
             metersPerPdfPt: typeof r.metersPerPdfPt === "number" ? r.metersPerPdfPt : null
-
           }));
-
           resolve(rows);
-
         };
-
         req.onerror = () => reject(req.error);
-
       });
-
     }
-
-
 
     // --- Modale ---
-
     const modalBackdrop = document.getElementById("modalBackdrop");
-
     const modalTitle = document.getElementById("modalTitle");
-
     const modalDesc = document.getElementById("modalDesc");
-
     const modalInput = document.getElementById("modalInput");
-
     const modalActions = document.getElementById("modalActions");
 
-
-
     function showModal({ title, desc, inputValue = null, inputType = "text", buttons = [] }) {
-
       return new Promise(resolve => {
-
         modalTitle.textContent = title;
-
         modalDesc.textContent = desc;
-
         if (inputValue !== null) {
-
           modalInput.style.display = "block";
-
           modalInput.type = inputType;
-
           modalInput.value = inputValue;
-
         } else {
-
           modalInput.style.display = "none";
-
         }
-
         modalActions.innerHTML = "";
-
         buttons.forEach(btn => {
-
           const b = document.createElement("button");
-
           b.type = "button";
-
           b.className = "btn " + (btn.className || "");
-
           b.textContent = btn.label;
-
           b.onclick = () => {
-
             modalBackdrop.classList.remove("open");
-
             resolve({ action: btn.value, value: modalInput.value });
-
           };
-
           modalActions.appendChild(b);
-
         });
-
         modalBackdrop.classList.add("open");
-
         if (inputValue !== null) {
-
           setTimeout(() => modalInput.focus(), 50);
-
         }
-
       });
-
     }
-
-
 
     // --- Répertoire & Liste des PDF ---
-
     const pdfListEl = document.getElementById("pdfList");
-
     const folderBarEl = document.getElementById("folderBar");
-
     const dirStatusEl = document.getElementById("dirStatus");
 
-
-
     function escapeHtml(str) {
-
       return String(str).replace(/[&<>"']/g, m => ({
-
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-
       }[m]));
-
     }
-
-
 
     function renderFolderBar() {
-
       folderBarEl.innerHTML = "";
-
       const allFolders = ["Tous", ...state.folders];
-
       allFolders.forEach(folderName => {
-
         const chip = document.createElement("button");
-
         chip.type = "button";
-
         chip.className = "folder-chip" + (state.activeFolder === folderName ? " active" : "");
-
         chip.textContent = folderName === "Tous" ? "Tous les PDF" : "📁 " + folderName;
-
         chip.onclick = () => {
-
           state.activeFolder = folderName;
-
           renderFolderBar();
-
           renderPdfList();
-
         };
-
         folderBarEl.appendChild(chip);
-
       });
-
     }
-
-
 
     document.getElementById("btnAddFolder").onclick = async () => {
-
       const res = await showModal({
-
         title: "Nouveau dossier de rangement",
-
         desc: "Entrez le nom du dossier pour classer vos plans PDF :",
-
         inputValue: "",
-
         buttons: [
-
           { label: "Annuler", value: "cancel" },
-
           { label: "Créer", value: "ok", className: "btn-primary" }
-
         ]
-
       });
-
       const name = (res.value || "").trim();
-
       if (res.action === "ok" && name && !state.folders.includes(name)) {
-
         state.folders.push(name);
-
         saveFolders(state.folders);
-
         state.activeFolder = name;
-
         renderFolderBar();
-
         renderPdfList();
-
       }
-
     };
-
-
 
     function renderPdfList() {
-
       renderFolderBar();
-
       const visibleFiles = state.activeFolder === "Tous"
-
         ? state.files
-
         : state.files.filter(f => (f.folder || "Général") === state.activeFolder);
 
-
-
       if (!visibleFiles.length) {
-
         pdfListEl.innerHTML = '<div class="pdf-meta">Aucun PDF dans ce dossier pour le moment.</div>';
-
         return;
-
       }
-
-
 
       pdfListEl.innerHTML = "";
-
       visibleFiles.forEach(file => {
-
         const item = document.createElement("div");
-
         item.className = "pdf-item";
-
         const kb = Math.max(1, Math.round(file.size / 1024));
-
         const hasScale = Boolean(file.metersPerPdfPt && file.metersPerPdfPt > 0);
-
         const tickHtml = hasScale
-
           ? `<span class="scale-tick" title="Échelle enregistrée : ${file.metersPerPdfPt.toFixed(4)} m/pt">✓ Échelle OK</span>`
-
           : "";
 
-
-
         const folderOptions = state.folders.map(fn =>
-
           `<option value="${escapeHtml(fn)}" ${(file.folder || "Général") === fn ? "selected" : ""}>${escapeHtml(fn)}</option>`
-
         ).join("");
 
-
-
         item.innerHTML = `
-
           <div class="pdf-info">
-
             <div class="pdf-title">${escapeHtml(file.name)}${tickHtml}</div>
-
             <div class="pdf-meta">${kb} Ko • Dossier : ${escapeHtml(file.folder || "Général")} • Prêt hors ligne</div>
-
           </div>
-
           <div class="pdf-actions">
-
             <select class="folder-select" title="Ranger dans un dossier">${folderOptions}</select>
-
             <button type="button" class="btn btn-sm btn-primary btn-open">Ouvrir</button>
-
             <button type="button" class="btn btn-sm btn-danger btn-del" title="Supprimer ce PDF">Suppr.</button>
-
           </div>
-
         `;
 
-
-
         item.querySelector(".pdf-info").onclick = () => openPdfEditor(file);
-
         item.querySelector(".btn-open").onclick = () => openPdfEditor(file);
 
-
-
         item.querySelector(".folder-select").onchange = async (e) => {
-
           file.folder = e.target.value;
-
           await savePdfToDb(file);
-
           renderPdfList();
-
         };
-
-
 
         item.querySelector(".btn-del").onclick = async () => {
-
           const confirmDel = await showModal({
-
             title: "Supprimer le PDF",
-
             desc: `Voulez-vous vraiment supprimer « ${file.name} » ?`,
-
             buttons: [
-
               { label: "Annuler", value: "cancel" },
-
               { label: "Supprimer", value: "delete", className: "btn-danger" }
-
             ]
-
           });
-
           if (confirmDel.action === "delete") {
-
             state.files = state.files.filter(f => f.id !== file.id);
-
             await deletePdfFromDb(file.id);
-
             renderPdfList();
-
           }
-
         };
-
-
 
         pdfListEl.appendChild(item);
-
       });
-
     }
-
-
 
     // --- Dossier / Import / Plan de test ---
-
     document.getElementById("btnPickFolder").onclick = async () => {
-
       if (window.showDirectoryPicker) {
-
         try {
-
           const dirHandle = await window.showDirectoryPicker();
-
           state.dirHandle = dirHandle;
-
           dirStatusEl.textContent = "Dossier actif : " + dirHandle.name;
-
           const found = [];
-
           for await (const [name, handle] of dirHandle.entries()) {
-
             if (handle.kind === "file" && name.toLowerCase().endsWith(".pdf")) {
-
               const file = await handle.getFile();
-
               const buf = await file.arrayBuffer();
-
               const entry = {
-
                 id: "dir_" + name + "_" + file.size,
-
                 name,
-
                 size: file.size,
-
                 bytes: new Uint8Array(buf),
-
                 folder: state.activeFolder === "Tous" ? "Général" : state.activeFolder,
-
                 metersPerPdfPt: null,
-
                 handle
-
               };
-
               found.push(entry);
-
               await savePdfToDb(entry);
-
             }
-
           }
-
           if (found.length) {
-
             state.files = found;
-
             renderPdfList();
-
           } else {
-
             await showModal({
-
               title: "Dossier vide de PDF",
-
               desc: "Aucun fichier .pdf trouvé dans ce dossier. Importez un PDF ou créez un plan de test.",
-
               buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
-
             });
-
           }
-
           return;
-
         } catch (err) {
-
           if (err && err.name === "AbortError") return;
-
         }
-
       }
-
       document.getElementById("hiddenFileInput").click();
-
     };
-
-
 
     document.getElementById("btnImportFiles").onclick = () => {
-
       document.getElementById("hiddenFileInput").click();
-
     };
-
-
 
     document.getElementById("hiddenFileInput").onchange = async (e) => {
-
       const list = Array.from(e.target.files || []);
-
       const targetFolder = state.activeFolder === "Tous" ? "Général" : state.activeFolder;
-
       for (const f of list) {
-
         const buf = await f.arrayBuffer();
-
         const entry = {
-
           id: "imp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-
           name: f.name,
-
           size: f.size,
-
           bytes: new Uint8Array(buf),
-
           folder: targetFolder,
-
           metersPerPdfPt: null
-
         };
-
         state.files.unshift(entry);
-
         await savePdfToDb(entry);
-
       }
-
       renderPdfList();
-
       e.target.value = "";
-
     };
-
-
 
     function createSamplePlanPdfBytes() {
-
       const pdfContent = `%PDF-1.4
-
 1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-
 2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-
 3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
-
 4 0 obj << /Length 365 >>
-
 stream
-
 BT /F1 16 Tf 50 790 Td (PLAN DE TEST - MESURON_PDF) Tj ET
-
 0.2 0.4 0.8 RG 2 w
-
 50 700 m 350 700 l S
-
 BT /F1 11 Tf 165 712 Td (Cote de reference : 6.00 m) Tj ET
-
 0.1 0.6 0.3 RG 2 w
-
 80 350 m 380 350 l 380 550 l 80 550 l h S
-
 BT /F1 11 Tf 170 445 Td (Piece / Zone test) Tj ET
-
 endstream
-
 endobj
-
 5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-
 xref
-
 0 6
-
 0000000000 65535 f 
-
 0000000009 00000 n 
-
 0000000058 00000 n 
-
 0000000115 00000 n 
-
 0000000241 00000 n 
-
 0000000658 00000 n 
-
 trailer << /Size 6 /Root 1 0 R >>
-
 startxref
-
 728
-
 %%EOF`;
-
       return new TextEncoder().encode(pdfContent);
-
     }
-
-
 
     document.getElementById("btnSamplePdf").onclick = async () => {
-
       const bytes = createSamplePlanPdfBytes();
-
       const targetFolder = state.activeFolder === "Tous" ? "Général" : state.activeFolder;
-
       const entry = {
-
         id: "sample_" + Date.now(),
-
         name: "plan_exemple_mesuron.pdf",
-
         size: bytes.length,
-
         bytes,
-
         folder: targetFolder,
-
         metersPerPdfPt: null
-
       };
-
       state.files.unshift(entry);
-
       await savePdfToDb(entry);
-
       renderPdfList();
-
     };
-
-
 
     document.getElementById("btnHelpApk").onclick = async () => {
-
       await showModal({
-
         title: "Installer ou créer un APK",
-
         desc: "1) Sur mobile : menu du navigateur > 'Ajouter à l'écran d'accueil' pour installer l'application hors ligne.\n2) Pour un fichier .apk : ouvrez pwabuilder.com avec votre lien GitHub Pages.",
-
         buttons: [{ label: "Compris", value: "ok", className: "btn-primary" }]
-
       });
-
     };
-
-
 
     // --- Éditeur PDF, Zoom (- / +) & Pincement ---
-
     const homeScreen = document.getElementById("homeScreen");
-
     const editorScreen = document.getElementById("editorScreen");
-
     const workspace = document.getElementById("workspace");
-
     const canvasStack = document.getElementById("canvasStack");
-
     const pdfCanvas = document.getElementById("pdfCanvas");
-
     const overlayCanvas = document.getElementById("overlayCanvas");
-
     const pdfCtx = pdfCanvas.getContext("2d");
-
     const ovCtx = overlayCanvas.getContext("2d");
-
     const zoomPctLabel = document.getElementById("zoomPctLabel");
-
     const pointConfirmBar = document.getElementById("pointConfirmBar");
 
-
-
     function computeSafeRenderScale(pageW, pageH, targetZoom) {
-
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
       let s = targetZoom * dpr;
-
       if (pageW * s > MAX_CANVAS_SIDE) s = MAX_CANVAS_SIDE / pageW;
-
       if (pageH * s > MAX_CANVAS_SIDE) s = MAX_CANVAS_SIDE / pageH;
-
       if (pageW * pageH * s * s > MAX_CANVAS_AREA) {
-
         s = Math.sqrt(MAX_CANVAS_AREA / (pageW * pageH));
-
       }
-
       return Math.max(0.25, s);
-
     }
-
-
 
     async function renderCurrentPage() {
-
       if (!state.pdfDoc) return;
-
       const page = await state.pdfDoc.getPage(state.pageNum);
-
       const baseVp = page.getViewport({ scale: 1.0 });
-
       state.basePageWidth = baseVp.width;
-
       state.basePageHeight = baseVp.height;
 
-
-
       const cssW = Math.round(baseVp.width * state.zoom);
-
       const cssH = Math.round(baseVp.height * state.zoom);
 
-
-
       canvasStack.style.width = cssW + "px";
-
       canvasStack.style.height = cssH + "px";
-
       pdfCanvas.style.width = cssW + "px";
-
       pdfCanvas.style.height = cssH + "px";
-
       overlayCanvas.style.width = cssW + "px";
-
       overlayCanvas.style.height = cssH + "px";
 
-
-
       const renderScale = computeSafeRenderScale(baseVp.width, baseVp.height, state.zoom);
-
       state.renderScaleUsed = renderScale;
-
       const renderVp = page.getViewport({ scale: renderScale });
 
-
-
       pdfCanvas.width = Math.max(1, Math.round(renderVp.width));
-
       pdfCanvas.height = Math.max(1, Math.round(renderVp.height));
-
       overlayCanvas.width = pdfCanvas.width;
-
       overlayCanvas.height = pdfCanvas.height;
 
-
-
       pdfCtx.fillStyle = "#ffffff";
-
       pdfCtx.fillRect(0, 0, pdfCanvas.width, pdfCanvas.height);
 
-
-
       await page.render({ canvasContext: pdfCtx, viewport: renderVp }).promise;
-
       drawOverlay();
-
     }
-
-
 
     async function setZoom(newZoom) {
-
       const clamped = Math.min(4.0, Math.max(0.25, Number(newZoom) || 1.0));
-
       const oldZoom = state.zoom;
-
       const centerXRatio = (workspace.scrollLeft + workspace.clientWidth / 2) / Math.max(1, workspace.scrollWidth);
-
       const centerYRatio = (workspace.scrollTop + workspace.clientHeight / 2) / Math.max(1, workspace.scrollHeight);
 
-
-
       state.zoom = clamped;
-
       zoomPctLabel.textContent = Math.round(state.zoom * 100) + "%";
-
       await renderCurrentPage();
-
-
 
       if (oldZoom !== clamped) {
-
         workspace.scrollLeft = centerXRatio * workspace.scrollWidth - workspace.clientWidth / 2;
-
         workspace.scrollTop = centerYRatio * workspace.scrollHeight - workspace.clientHeight / 2;
-
       }
-
     }
-
-
 
     async function fitToScreen() {
-
       if (!state.basePageWidth) return;
-
       const availW = Math.max(200, workspace.clientWidth - 28);
-
       const fitZ = Math.min(2.0, Math.max(0.25, availW / state.basePageWidth));
-
       await setZoom(fitZ);
-
       workspace.scrollLeft = 0;
-
       workspace.scrollTop = 0;
-
     }
-
-
 
     document.getElementById("btnZoomIn").onclick = () => setZoom(state.zoom + 0.25);
-
     document.getElementById("btnZoomOut").onclick = () => setZoom(state.zoom - 0.25);
-
     document.getElementById("btnZoom100").onclick = () => setZoom(1.0);
-
     document.getElementById("btnZoomFit").onclick = () => fitToScreen();
 
-
-
     // Pincement tactile à deux doigts dans la zone de travail
-
     let pinchStartDist = 0;
-
     let pinchStartZoom = 1.0;
 
-
-
     function touchDistance(t1, t2) {
-
       return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-
     }
-
-
 
     workspace.addEventListener("touchstart", e => {
-
       if (e.touches.length === 2) {
-
         hideAim();
-
         pinchStartDist = touchDistance(e.touches[0], e.touches[1]);
-
         pinchStartZoom = state.zoom;
-
       }
-
     }, { passive: true });
-
-
 
     workspace.addEventListener("touchmove", e => {
-
       if (e.touches.length === 2 && pinchStartDist > 0) {
-
         e.preventDefault();
-
         const dist = touchDistance(e.touches[0], e.touches[1]);
-
         const factor = dist / pinchStartDist;
-
         const target = Math.min(4.0, Math.max(0.25, pinchStartZoom * factor));
-
         state.zoom = target;
-
         zoomPctLabel.textContent = Math.round(state.zoom * 100) + "%";
-
         const cssW = Math.round(state.basePageWidth * state.zoom);
-
         const cssH = Math.round(state.basePageHeight * state.zoom);
-
         canvasStack.style.width = cssW + "px";
-
         canvasStack.style.height = cssH + "px";
-
         pdfCanvas.style.width = cssW + "px";
-
         pdfCanvas.style.height = cssH + "px";
-
         overlayCanvas.style.width = cssW + "px";
-
         overlayCanvas.style.height = cssH + "px";
-
       }
-
     }, { passive: false });
 
-
-
     workspace.addEventListener("touchend", async e => {
-
       if (pinchStartDist > 0 && e.touches.length < 2) {
-
         pinchStartDist = 0;
-
         await setZoom(state.zoom);
-
       }
-
     }, { passive: true });
 
-
-
     // --- Modes : Déplacer par défaut + Mesures en option ---
-
     function clearDraftPoint() {
-
       state.draftPoint = null;
-
       pointConfirmBar.style.display = "none";
-
     }
-
-
 
     async function setMode(newMode) {
-
       if (newMode === "calibrate" && state.metersPerPdfPt) {
-
         const res = await showModal({
-
           title: "Modifier l'échelle existante ?",
-
           desc: "Ce PDF possède déjà une échelle enregistrée.\nAutorisez-vous la modification de l'échelle ?",
-
           buttons: [
-
             { label: "Annuler", value: "cancel" },
-
             { label: "Autoriser la modification", value: "ok", className: "btn-primary" }
-
           ]
-
         });
-
         if (res.action !== "ok") return;
-
       }
-
-
 
       state.mode = newMode;
-
       state.pendingPoints = [];
-
       clearDraftPoint();
-
       hideAim();
 
-
-
       document.querySelectorAll(".tool-btn[data-mode]").forEach(b => {
-
         b.classList.toggle("active", b.dataset.mode === newMode);
-
       });
-
-
 
       if (newMode === "pan") {
-
         workspace.classList.remove("measuring");
-
       } else {
-
         workspace.classList.add("measuring");
-
       }
-
       updateHint();
-
       drawOverlay();
-
     }
-
-
 
     document.querySelectorAll(".tool-btn[data-mode]").forEach(btn => {
-
       btn.onclick = () => setMode(btn.dataset.mode);
-
     });
 
-
-
     function updateHint() {
-
       const hint = document.getElementById("hintText");
-
       if (state.mode === "pan") {
-
         hint.textContent = "Déplacer actif : glissez, pincez ou utilisez - / +.";
-
       } else if (state.mode === "calibrate") {
-
         hint.textContent = "Échelle : glissez le doigt pour placer 2 points sur une cote.";
-
       } else if (state.mode === "distance") {
-
         hint.textContent = "Distance : glissez le doigt pour placer 2 points.";
-
       } else {
-
         hint.textContent = "Surface / Volume : placez 3+ points puis 'Fermer zone'.";
-
       }
-
     }
-
-
 
     async function openPdfEditor(fileEntry) {
-
       if (!window.pdfjsLib) {
-
         await showModal({
-
           title: "Bibliothèque manquante",
-
           desc: "Assurez-vous que les fichiers libs/pdf.min.js et libs/pdf.worker.min.js sont bien présents dans votre dépôt.",
-
           buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
-
         });
-
         return;
-
       }
-
-
 
       state.currentFile = fileEntry;
-
       state.pendingPoints = [];
-
       clearDraftPoint();
-
       state.measures = [];
-
       state.metersPerPdfPt = fileEntry.metersPerPdfPt || null;
-
       state.pageNum = 1;
-
       await setMode("pan");
 
-
-
       document.getElementById("currentPdfName").textContent = fileEntry.name;
-
       updateScaleBadge();
-
       renderMeasuresList();
-
-
 
       homeScreen.classList.remove("active");
-
       editorScreen.classList.add("active");
 
-
-
       try {
-
         const copyForPdfJs = new Uint8Array(fileEntry.bytes);
-
         const loadingTask = pdfjsLib.getDocument({
-
           data: copyForPdfJs,
-
           isEvalSupported: false
-
         });
-
         state.pdfDoc = await loadingTask.promise;
-
         state.numPages = state.pdfDoc.numPages || 1;
 
-
-
         const pageControls = document.getElementById("pageControls");
-
         if (state.numPages > 1) {
-
           pageControls.style.display = "inline-flex";
-
           document.getElementById("pageIndicator").textContent = `${state.pageNum}/${state.numPages}`;
-
         } else {
-
           pageControls.style.display = "none";
-
         }
 
-
-
         const page = await state.pdfDoc.getPage(1);
-
         const baseVp = page.getViewport({ scale: 1.0 });
-
         state.basePageWidth = baseVp.width;
-
         state.basePageHeight = baseVp.height;
-
         await fitToScreen();
-
       } catch (err) {
-
         await showModal({
-
           title: "Erreur d'ouverture PDF",
-
           desc: "Impossible d'afficher ce PDF : " + (err && err.message ? err.message : String(err)),
-
           buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
-
         });
-
       }
-
     }
-
-
 
     document.getElementById("btnPrevPage").onclick = async () => {
-
       if (!state.pdfDoc || state.pageNum <= 1) return;
-
       state.pageNum--;
-
       document.getElementById("pageIndicator").textContent = `${state.pageNum}/${state.numPages}`;
-
       await renderCurrentPage();
-
     };
-
-
 
     document.getElementById("btnNextPage").onclick = async () => {
-
       if (!state.pdfDoc || state.pageNum >= state.numPages) return;
-
       state.pageNum++;
-
       document.getElementById("pageIndicator").textContent = `${state.pageNum}/${state.numPages}`;
-
       await renderCurrentPage();
-
     };
-
-
 
     document.getElementById("btnBackHome").onclick = () => {
-
       setMode("pan");
-
       editorScreen.classList.remove("active");
-
       homeScreen.classList.add("active");
-
       renderPdfList();
-
     };
 
-
-
     function updateScaleBadge() {
-
       const badge = document.getElementById("scaleBadge");
-
       if (!state.metersPerPdfPt) {
-
         badge.innerHTML = "Échelle : non calibrée";
-
       } else {
-
         badge.innerHTML = `Échelle : ${state.metersPerPdfPt.toFixed(4)} m/pt <span style="color:#4ade80; font-weight:700;">✓</span>`;
-
       }
-
     }
-
-
 
     function distPts(a, b) {
-
       return Math.hypot(b.x - a.x, b.y - a.y);
-
     }
-
-
 
     function polygonAreaPts(pts) {
-
       let sum = 0;
-
       for (let i = 0; i < pts.length; i++) {
-
         const a = pts[i];
-
         const b = pts[(i + 1) % pts.length];
-
         sum += a.x * b.y - b.x * a.y;
-
       }
-
       return Math.abs(sum) / 2;
-
     }
-
-
 
     async function finalizePolygon() {
-
       if (state.pendingPoints.length < 3) {
-
         await showModal({
-
           title: "Points insuffisants",
-
           desc: "Placez au moins 3 points pour former une surface.",
-
           buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
-
         });
-
         return;
-
       }
-
       if (!state.metersPerPdfPt) {
-
         await showModal({
-
           title: "Échelle requise",
-
           desc: "Calibrez d'abord l'échelle (1. Échelle) avant de calculer une surface ou un volume.",
-
           buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
-
         });
-
         return;
-
       }
-
       const h = parseFloat(document.getElementById("heightInput").value) || 0;
-
       const areaPdfPt2 = polygonAreaPts(state.pendingPoints);
-
       const areaM2 = areaPdfPt2 * state.metersPerPdfPt * state.metersPerPdfPt;
-
       const volumeM3 = areaM2 * h;
 
-
-
       state.measures.push({
-
         id: Date.now(),
-
         page: state.pageNum,
-
         type: "area",
-
         points: [...state.pendingPoints],
-
         areaM2,
-
         volumeM3,
-
         heightM: h,
-
         label: `Surf: ${areaM2.toFixed(2)} m2 | Vol: ${volumeM3.toFixed(2)} m3`
-
       });
-
       state.pendingPoints = [];
-
       clearDraftPoint();
-
       renderMeasuresList();
-
       drawOverlay();
-
     }
-
-
 
     document.getElementById("btnClosePoly").onclick = finalizePolygon;
 
-
-
     document.getElementById("btnUndo").onclick = () => {
-
       if (state.draftPoint) {
-
         clearDraftPoint();
-
         drawOverlay();
-
       } else if (state.pendingPoints.length) {
-
         state.pendingPoints.pop();
-
         drawOverlay();
-
       } else if (state.measures.length) {
-
         state.measures.pop();
-
         renderMeasuresList();
-
         drawOverlay();
-
       }
-
     };
-
-
 
     document.getElementById("btnClearAll").onclick = () => {
-
       state.pendingPoints = [];
-
       clearDraftPoint();
-
       state.measures = [];
-
       renderMeasuresList();
-
       drawOverlay();
-
     };
-
-
 
     function renderMeasuresList() {
-
       const panel = document.getElementById("resultsPanel");
-
       if (!state.measures.length) {
-
         panel.innerHTML = '<div class="pdf-meta">Aucune mesure enregistrée sur ce plan.</div>';
-
         return;
-
       }
-
       panel.innerHTML = "";
-
       state.measures.forEach((m, idx) => {
-
         const row = document.createElement("div");
-
         row.className = "measure-row";
-
         row.innerHTML = `
-
           <span><strong>#${idx + 1}</strong> ${escapeHtml(m.label)}</span>
-
           <button type="button" class="btn" style="padding:3px 8px; font-size:0.74rem;">Suppr.</button>
-
         `;
-
         row.querySelector("button").onclick = () => {
-
           state.measures = state.measures.filter(item => item.id !== m.id);
-
           renderMeasuresList();
-
           drawOverlay();
-
         };
-
         panel.appendChild(row);
-
       });
-
     }
-
-
 
     function clientToPdfPoint(clientX, clientY) {
-
       const rect = overlayCanvas.getBoundingClientRect();
-
       const normX = (clientX - rect.left) / Math.max(1, rect.width);
-
       const normY = (clientY - rect.top) / Math.max(1, rect.height);
-
       return {
-
         x: Math.min(state.basePageWidth, Math.max(0, normX * state.basePageWidth)),
-
         y: Math.min(state.basePageHeight, Math.max(0, normY * state.basePageHeight)),
-
         canvasX: normX * overlayCanvas.width,
-
         canvasY: normY * overlayCanvas.height
-
       };
-
     }
-
-
 
     function pdfToCanvasPoint(pt) {
-
       return {
-
         x: (pt.x / Math.max(1, state.basePageWidth)) * overlayCanvas.width,
-
         y: (pt.y / Math.max(1, state.basePageHeight)) * overlayCanvas.height
-
       };
-
     }
-
-
 
     // --- Viseur excentré & Loupe centrée en haut ---
-
     const crosshair = document.getElementById("crosshair");
-
     const loupeBox = document.getElementById("loupeBox");
-
     const loupeCanvas = document.getElementById("loupeCanvas");
-
     const loupeCtx = loupeCanvas.getContext("2d");
 
-
-
     function updateAimFromClient(clientX, clientY) {
-
       const aimClientX = clientX;
-
       const aimClientY = clientY - CROSSHAIR_OFFSET_Y;
 
-
-
       crosshair.style.display = "block";
-
       crosshair.style.left = aimClientX + "px";
-
       crosshair.style.top = aimClientY + "px";
 
-
-
       loupeBox.style.display = "block";
-
       const mapped = clientToPdfPoint(aimClientX, aimClientY);
-
       state.aimCanvasX = mapped.canvasX;
-
       state.aimCanvasY = mapped.canvasY;
 
-
-
       const zoomLoupe = 2.2;
-
       const srcSize = loupeCanvas.width / zoomLoupe;
-
       loupeCtx.clearRect(0, 0, loupeCanvas.width, loupeCanvas.height);
-
       loupeCtx.fillStyle = "#ffffff";
-
       loupeCtx.fillRect(0, 0, loupeCanvas.width, loupeCanvas.height);
-
       loupeCtx.drawImage(
-
         pdfCanvas,
-
         mapped.canvasX - srcSize / 2,
-
         mapped.canvasY - srcSize / 2,
-
         srcSize,
-
         srcSize,
-
         0,
-
         0,
-
         loupeCanvas.width,
-
         loupeCanvas.height
-
       );
-
       loupeCtx.drawImage(
-
         overlayCanvas,
-
         mapped.canvasX - srcSize / 2,
-
         mapped.canvasY - srcSize / 2,
-
         srcSize,
-
         srcSize,
-
         0,
-
         0,
-
         loupeCanvas.width,
-
         loupeCanvas.height
-
       );
-
-
 
       loupeCtx.strokeStyle = "#f97316";
-
       loupeCtx.lineWidth = 1.5;
-
       const mid = loupeCanvas.width / 2;
-
       loupeCtx.beginPath();
-
       loupeCtx.moveTo(mid - 12, mid);
-
       loupeCtx.lineTo(mid + 12, mid);
-
       loupeCtx.moveTo(mid, mid - 12);
-
       loupeCtx.lineTo(mid, mid + 12);
-
       loupeCtx.stroke();
-
     }
-
-
 
     function hideAim() {
-
       crosshair.style.display = "none";
-
       loupeBox.style.display = "none";
-
       state.pointerActive = false;
-
     }
-
-
 
     overlayCanvas.addEventListener("pointerdown", e => {
-
       if (state.mode === "pan") return;
-
       e.preventDefault();
-
       clearDraftPoint();
-
       overlayCanvas.setPointerCapture(e.pointerId);
-
       state.pointerActive = true;
-
       updateAimFromClient(e.clientX, e.clientY);
-
       drawOverlay();
-
     });
-
-
 
     overlayCanvas.addEventListener("pointermove", e => {
-
       if (state.mode === "pan" || !state.pointerActive) return;
-
       e.preventDefault();
-
       updateAimFromClient(e.clientX, e.clientY);
-
       drawOverlay();
-
     });
-
-
 
     overlayCanvas.addEventListener("pointerup", e => {
-
       if (state.mode === "pan" || !state.pointerActive) return;
-
       e.preventDefault();
-
       updateAimFromClient(e.clientX, e.clientY);
-
       const aimClientX = e.clientX;
-
       const aimClientY = e.clientY - CROSSHAIR_OFFSET_Y;
-
       const mapped = clientToPdfPoint(aimClientX, aimClientY);
-
       hideAim();
-
-
 
       // Stocke le point en attente de validation
-
       state.draftPoint = { x: mapped.x, y: mapped.y };
-
       pointConfirmBar.style.display = "inline-flex";
-
       drawOverlay();
-
     });
-
-
 
     overlayCanvas.addEventListener("pointercancel", () => {
-
       hideAim();
-
       drawOverlay();
-
     });
 
-
-
     document.getElementById("btnConfirmPoint").onclick = async () => {
-
       if (!state.draftPoint) return;
-
       const pt = state.draftPoint;
-
       clearDraftPoint();
-
       await handlePointPlaced(pt);
-
     };
-
-
 
     document.getElementById("btnRetryPoint").onclick = () => {
-
       clearDraftPoint();
-
       drawOverlay();
-
     };
-
-
 
     async function handlePointPlaced(pt) {
-
       if (state.mode === "calibrate") {
-
         state.pendingPoints.push(pt);
-
         drawOverlay();
-
         if (state.pendingPoints.length === 2) {
-
           const dPts = distPts(state.pendingPoints[0], state.pendingPoints[1]);
-
           const res = await showModal({
-
             title: "Étalonnage de l'échelle",
-
             desc: "Saisissez la distance réelle en mètres entre ces 2 points :",
-
             inputValue: "1.00",
-
             inputType: "number",
-
             buttons: [
-
               { label: "Annuler", value: "cancel" },
-
               { label: "Valider", value: "ok", className: "btn-primary" }
-
             ]
-
           });
-
           const realM = parseFloat(res.value);
-
           if (res.action === "ok" && realM > 0 && dPts > 0) {
-
             state.metersPerPdfPt = realM / dPts;
-
             if (state.currentFile) {
-
               state.currentFile.metersPerPdfPt = state.metersPerPdfPt;
-
               await savePdfToDb(state.currentFile);
-
             }
-
             updateScaleBadge();
-
           }
-
           state.pendingPoints = [];
-
           drawOverlay();
-
         }
-
       } else if (state.mode === "distance") {
-
         if (!state.metersPerPdfPt) {
-
           await showModal({
-
             title: "Échelle non définie",
-
             desc: "Calibrez d'abord l'échelle avec l'outil '1. Échelle'.",
-
             buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
-
           });
-
           return;
-
         }
-
         state.pendingPoints.push(pt);
-
         drawOverlay();
-
         if (state.pendingPoints.length === 2) {
-
           const dPts = distPts(state.pendingPoints[0], state.pendingPoints[1]);
-
           const meters = dPts * state.metersPerPdfPt;
-
           state.measures.push({
-
             id: Date.now(),
-
             page: state.pageNum,
-
             type: "distance",
-
             points: [...state.pendingPoints],
-
             meters,
-
             label: `Distance : ${meters.toFixed(2)} m`
-
           });
-
           state.pendingPoints = [];
-
           renderMeasuresList();
-
           drawOverlay();
-
         }
-
       } else if (state.mode === "area") {
-
         state.pendingPoints.push(pt);
-
         drawOverlay();
-
       }
-
     }
-
-
 
     function drawOverlay() {
-
       ovCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
 
-
-
       state.measures
-
         .filter(m => m.page === state.pageNum)
-
         .forEach(m => {
-
           if (!m.points || m.points.length < 2) return;
-
           const ptsC = m.points.map(pdfToCanvasPoint);
-
           ovCtx.save();
-
           ovCtx.lineWidth = Math.max(2, overlayCanvas.width / 450);
 
-
-
           if (m.type === "distance") {
-
             ovCtx.strokeStyle = "#0284c7";
-
             ovCtx.beginPath();
-
             ovCtx.moveTo(ptsC[0].x, ptsC[0].y);
-
             ovCtx.lineTo(ptsC[1].x, ptsC[1].y);
-
             ovCtx.stroke();
-
-
 
             const mx = (ptsC[0].x + ptsC[1].x) / 2;
-
             const my = (ptsC[0].y + ptsC[1].y) / 2;
-
             drawLabel(mx, my, `${m.meters.toFixed(2)} m`, "#0284c7");
-
           } else if (m.type === "area") {
-
             ovCtx.strokeStyle = "#16a34a";
-
             ovCtx.fillStyle = "rgba(34, 197, 94, 0.22)";
-
             ovCtx.beginPath();
-
             ovCtx.moveTo(ptsC[0].x, ptsC[0].y);
-
             for (let i = 1; i < ptsC.length; i++) {
-
               ovCtx.lineTo(ptsC[i].x, ptsC[i].y);
-
             }
-
             ovCtx.closePath();
-
             ovCtx.fill();
-
             ovCtx.stroke();
 
-
-
             const cx = ptsC.reduce((acc, p) => acc + p.x, 0) / ptsC.length;
-
             const cy = ptsC.reduce((acc, p) => acc + p.y, 0) / ptsC.length;
-
             drawLabel(cx, cy, `${m.areaM2.toFixed(2)} m2 | ${m.volumeM3.toFixed(2)} m3`, "#15803d");
-
           }
-
           ovCtx.restore();
-
         });
-
-
 
       if (state.pendingPoints.length) {
-
         const ptsC = state.pendingPoints.map(pdfToCanvasPoint);
-
         ovCtx.save();
-
         ovCtx.strokeStyle = "#f97316";
-
         ovCtx.fillStyle = "#f97316";
-
         ovCtx.lineWidth = Math.max(2, overlayCanvas.width / 450);
-
         ovCtx.beginPath();
-
         ovCtx.moveTo(ptsC[0].x, ptsC[0].y);
-
         for (let i = 1; i < ptsC.length; i++) {
-
           ovCtx.lineTo(ptsC[i].x, ptsC[i].y);
-
         }
-
         if (state.pointerActive) {
-
           ovCtx.lineTo(state.aimCanvasX, state.aimCanvasY);
-
         } else if (state.draftPoint) {
-
           const dC = pdfToCanvasPoint(state.draftPoint);
-
           ovCtx.lineTo(dC.x, dC.y);
-
         }
-
         ovCtx.stroke();
-
-
 
         ptsC.forEach(p => {
-
           ovCtx.beginPath();
-
           ovCtx.arc(p.x, p.y, Math.max(4, overlayCanvas.width / 220), 0, Math.PI * 2);
-
           ovCtx.fill();
-
         });
-
         ovCtx.restore();
-
       }
-
-
 
       if (state.draftPoint) {
-
         const dC = pdfToCanvasPoint(state.draftPoint);
-
         const r = Math.max(6, overlayCanvas.width / 160);
-
         ovCtx.save();
-
         ovCtx.strokeStyle = "#f97316";
-
         ovCtx.fillStyle = "rgba(249, 115, 22, 0.35)";
-
         ovCtx.lineWidth = Math.max(2, overlayCanvas.width / 400);
-
         ovCtx.beginPath();
-
         ovCtx.arc(dC.x, dC.y, r, 0, Math.PI * 2);
-
         ovCtx.fill();
-
         ovCtx.stroke();
-
         ovCtx.restore();
-
       }
-
     }
-
-
 
     // Annotation transparente avec taille de police adaptée au niveau de zoom
-
     function drawLabel(x, y, text, textColor) {
-
       const zoomFactor = Math.min(2.5, Math.max(0.6, state.zoom));
-
       const fontSize = Math.max(11, Math.round((overlayCanvas.width / 70) * (0.75 + 0.25 * zoomFactor)));
-
       ovCtx.save();
-
       ovCtx.font = `bold ${fontSize}px sans-serif`;
-
       ovCtx.textAlign = "center";
-
       ovCtx.textBaseline = "middle";
-
       // Contour blanc discret pour lisibilité sur fond transparent
-
       ovCtx.lineWidth = Math.max(3, Math.round(fontSize * 0.24));
-
       ovCtx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-
       ovCtx.strokeText(text, x, y);
-
       ovCtx.fillStyle = textColor;
-
       ovCtx.fillText(text, x, y);
-
       ovCtx.restore();
-
     }
-
-
 
     // --- Enregistrement vectoriel dans le PDF ---
-
     function sanitizeWinAnsi(text) {
-
       return String(text)
-
         .replace(/²/g, "2")
-
         .replace(/³/g, "3")
-
         .replace(/\u00A0/g, " ")
-
         .replace(/[^\x20-\x7E\xA0-\xFF]/g, "?");
-
     }
 
-
-
     document.getElementById("btnSavePdf").onclick = async () => {
-
       if (!state.currentFile || !window.PDFLib) {
-
         await showModal({
-
           title: "Enregistrement indisponible",
-
           desc: "Bibliothèque libs/pdf-lib.min.js non chargée ou aucun fichier ouvert.",
-
           buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
-
         });
-
         return;
-
       }
 
-
-
       try {
-
         const cleanBytes = new Uint8Array(state.currentFile.bytes);
-
         const pdfDoc = await PDFLib.PDFDocument.load(cleanBytes);
-
         const pages = pdfDoc.getPages();
-
         const font = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
 
-
-
         for (const m of state.measures) {
-
           if (!m.points || m.points.length < 2) continue;
-
           const targetPage = pages[(m.page || 1) - 1] || pages[0];
-
           const { width: pdfW, height: pdfH } = targetPage.getSize();
-
           const sx = pdfW / Math.max(1, state.basePageWidth);
-
           const sy = pdfH / Math.max(1, state.basePageHeight);
 
-
-
           const toPdf = pt => ({
-
             x: pt.x * sx,
-
             y: pdfH - pt.y * sy
-
           });
 
-
-
           if (m.type === "distance") {
-
             const p0 = toPdf(m.points[0]);
-
             const p1 = toPdf(m.points[1]);
-
             targetPage.drawLine({
-
               start: p0,
-
               end: p1,
-
               thickness: 1.8,
-
               color: PDFLib.rgb(0.02, 0.52, 0.8)
-
             });
-
             const txt = sanitizeWinAnsi(`${m.meters.toFixed(2)} m`);
-
             targetPage.drawText(txt, {
-
               x: (p0.x + p1.x) / 2 + 4,
-
               y: (p0.y + p1.y) / 2 + 4,
-
               size: 10,
-
               font,
-
               color: PDFLib.rgb(0.02, 0.4, 0.7)
-
             });
-
           } else if (m.type === "area") {
-
             const poly = m.points.map(toPdf);
-
             for (let i = 0; i < poly.length; i++) {
-
               const a = poly[i];
-
               const b = poly[(i + 1) % poly.length];
-
               targetPage.drawLine({
-
                 start: a,
-
                 end: b,
-
                 thickness: 1.8,
-
                 color: PDFLib.rgb(0.08, 0.5, 0.24)
-
               });
-
             }
-
             const cx = poly.reduce((s, p) => s + p.x, 0) / poly.length;
-
             const cy = poly.reduce((s, p) => s + p.y, 0) / poly.length;
-
             const txt = sanitizeWinAnsi(`Surf: ${m.areaM2.toFixed(2)} m2 | Vol: ${m.volumeM3.toFixed(2)} m3`);
-
             targetPage.drawText(txt, {
-
               x: cx,
-
               y: cy,
-
               size: 10,
-
               font,
-
               color: PDFLib.rgb(0.06, 0.42, 0.18)
-
             });
-
           }
-
         }
-
-
 
         const outBytes = await pdfDoc.save();
-
         const baseName = state.currentFile.name.replace(/\.pdf$/i, "");
-
         const outName = `${baseName}_mesure.pdf`;
 
-
-
         const savedEntry = {
-
           id: "saved_" + Date.now(),
-
           name: outName,
-
           size: outBytes.length,
-
           bytes: new Uint8Array(outBytes),
-
           folder: state.currentFile.folder || "Général",
-
           metersPerPdfPt: state.metersPerPdfPt || null
-
         };
-
         state.files.unshift(savedEntry);
-
         await savePdfToDb(savedEntry);
 
-
-
         if (state.dirHandle && state.dirHandle.getFileHandle) {
-
           try {
-
             const fh = await state.dirHandle.getFileHandle(outName, { create: true });
-
             const writable = await fh.createWritable();
-
             await writable.write(outBytes);
-
             await writable.close();
-
           } catch (_) {}
-
         }
-
-
 
         const blob = new Blob([outBytes], { type: "application/pdf" });
-
         const url = URL.createObjectURL(blob);
-
         const a = document.createElement("a");
-
         a.href = url;
-
         a.download = outName;
-
         document.body.appendChild(a);
-
         a.click();
-
         a.remove();
 
-
-
         const choice = await showModal({
-
           title: "PDF enregistré",
-
           desc: `Le fichier ${outName} a été sauvegardé hors ligne et téléchargé.`,
-
           buttons: [
-
             ...(navigator.share ? [{ label: "Partager", value: "share", className: "btn-ok" }] : []),
-
             { label: "Fermer", value: "close", className: "btn-primary" }
-
           ]
-
         });
-
-
 
         if (choice.action === "share" && navigator.share) {
-
           try {
-
             const shareFile = new File([blob], outName, { type: "application/pdf" });
-
             await navigator.share({ title: outName, files: [shareFile] });
-
           } catch (_) {}
-
         }
-
         URL.revokeObjectURL(url);
-
       } catch (err) {
-
         await showModal({
-
           title: "Erreur d'enregistrement",
-
           desc: "Détail : " + (err && err.message ? err.message : String(err)),
-
           buttons: [{ label: "OK", value: "ok", className: "btn-primary" }]
-
         });
-
       }
-
     };
 
-
-
     // Initialisation au chargement
-
     (async () => {
-
       try {
-
         const stored = await loadPdfsFromDb();
-
         if (stored.length) {
-
           state.files = stored;
-
         }
-
       } catch (_) {}
-
       renderPdfList();
-
       updateHint();
-
     })();
-
   </script>
-
 </body>
-
 </html>
